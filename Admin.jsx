@@ -1,3 +1,6 @@
+import { Toggle } from "./Appearance";
+import { Button } from "@astryxdesign/core/Button";
+import { Stack } from "@astryxdesign/core/Stack";
 import React, { useState, useEffect } from "react";
 import {
   BarChart3,
@@ -106,10 +109,11 @@ function Systems() {
     <section className="panel pad">
       <div className="row">
         <h2>Connections</h2>
-        <button onClick={() => set(new Date().toLocaleTimeString())}>
-          <RefreshCw size={18} />
-          Refresh
-        </button>
+        <Button
+          label="Refresh"
+          icon={<RefreshCw size={18} />}
+          onClick={() => set(new Date().toLocaleTimeString())}
+        />
       </div>
       <p>
         Sample readings only. Live checks require a backend.{" "}
@@ -183,33 +187,36 @@ export default function Admin({ route }) {
           <img src="/logo.svg" alt="" />
           SameBrain
         </a>
-        <a href="#">Back to app</a>
+        <Stack direction="horizontal" vAlign="center" gap={3}>
+          <Toggle />
+          <Button href="#" label="Back to app" />
+        </Stack>
       </div>
       <p>
         Local demo · Fictional accounts and metrics · Changes apply only in this
         browser.
       </p>
       {!isAppeal && (
-        <div className="tabs">
+        <section className="adminNav">
           {Object.entries({
             Analytics: BarChart3,
             Connections: Plug,
             Moderation: Shield,
           }).map(([t, Icon]) => (
-            <button
+            <Button
               key={t}
-              className={tab === t ? "primary" : "secondary"}
+              variant={tab === t ? "primary" : "secondary"}
+              icon={<Icon size={18} />}
+              label={t}
+              size="lg"
               onClick={() => {
                 set(t);
                 choose("");
                 act("");
               }}
-            >
-              <Icon />
-              {t}
-            </button>
+            />
           ))}
-        </div>
+        </section>
       )}
       {!isAppeal && tab === "Analytics" ? (
         <Analytics />
@@ -317,9 +324,12 @@ export default function Admin({ route }) {
                       rows="4"
                     />
                   </label>
-                  <button className="primary">
-                    {isAppeal ? "Submit appeal" : "Confirm · " + action}
-                  </button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    label={isAppeal ? "Submit appeal" : "Confirm · " + action}
+                  />
                 </form>
               )}
               {isAppeal ? (

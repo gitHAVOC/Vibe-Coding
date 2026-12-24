@@ -1,3 +1,10 @@
+import "./layers.css";
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import { Appearance, Toggle, ModePicker } from "./Appearance";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Stack } from "@astryxdesign/core/Stack";
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/fredoka";
@@ -144,9 +151,7 @@ function Modal({ title, close, children }) {
       <article>
         <div className="row">
           <h2>{title}</h2>
-          <button className="circle" onClick={close} aria-label="Close">
-            <X />
-          </button>
+          <IconButton label="Close" onClick={close} icon={<X size={18} />} />
         </div>
         {children}
       </article>
@@ -368,13 +373,15 @@ function App() {
             ))}
           </nav>
           <div className="actions">
-            <button
-              aria-label="Settings"
-              className="circle"
-              onClick={() => show("Settings")}
-            >
-              <Settings />
-            </button>
+            <Stack direction="horizontal" gap={1} vAlign="center">
+              <Toggle />
+              <IconButton
+                label="Settings"
+                size="lg"
+                icon={<Settings size={20} />}
+                onClick={() => show("Settings")}
+              />
+            </Stack>{" "}
             <button
               className="user"
               aria-label="Your profile"
@@ -686,9 +693,14 @@ function App() {
               >
                 I’m 18 or older <ArrowRight />
               </button>
-              <button className="full" onClick={close}>
-                Go back
-              </button>
+              <Stack paddingBlockStart={3}>
+                <Button
+                  label="Go back"
+                  variant="ghost"
+                  width="100%"
+                  onClick={close}
+                />
+              </Stack>
             </>
           )}
           {(modal === topicTitle || modal.startsWith("Pick")) && (
@@ -742,18 +754,24 @@ function App() {
                   </label>
                 ))}
               </div>
-              <button className="primary full">Save profile</button>
+              <Button
+                type="submit"
+                label="Save profile"
+                size="lg"
+                variant="primary"
+                width="100%"
+              />
             </form>
           )}
           {modal === "Settings" && (
             <>
+              <ModePicker />
               {prefs}
-              <button
-                className="full secondary"
+              <Button
+                label="Edit interests"
+                width="100%"
                 onClick={() => show(topicTitle)}
-              >
-                Edit interests
-              </button>
+              />{" "}
               <p>Blocked profiles ({blocked.length})</p>
               {blocked.map((b) => (
                 <div className="row" key={b}>
@@ -763,9 +781,13 @@ function App() {
                   </button>
                 </div>
               ))}
-              <button className="primary full" onClick={close}>
-                Done
-              </button>
+              <Button
+                label="Done"
+                variant="primary"
+                size="lg"
+                width="100%"
+                onClick={close}
+              />
             </>
           )}
           {modal === "Friend request" && (
@@ -858,11 +880,13 @@ const root = createRoot(document.getElementById("root"));
 function render() {
   const route = window.location.hash;
   root.render(
-    route.startsWith("#admin") || route.startsWith("#appeal") ? (
-      <Admin route={route} />
-    ) : (
-      <App />
-    ),
+    <Appearance>
+      {route.startsWith("#admin") || route.startsWith("#appeal") ? (
+        <Admin route={route} />
+      ) : (
+        <App />
+      )}
+    </Appearance>,
   );
 }
 window.addEventListener("hashchange", render);
