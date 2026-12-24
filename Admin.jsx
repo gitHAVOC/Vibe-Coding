@@ -184,8 +184,7 @@ export default function Admin({ route }) {
     <main className="wrap admin">
       <div className="row">
         <a href="#" className="logo">
-          <img src="/logo.svg" alt="" />
-          SameBrain
+          VibeMatch <img src="/logo.svg" alt="💜" />
         </a>
         <Stack direction="horizontal" vAlign="center" gap={3}>
           <Toggle />

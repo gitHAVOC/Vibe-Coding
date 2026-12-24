@@ -17,6 +17,9 @@ html = html
     () =>
       "<script>" + js.replaceAll("</script", "<\\/script") + "</script></body>",
   );
-for (const file of ["logo.svg", "pals.svg"])
-  html = html.replaceAll("/" + file, uri(file, "image/svg+xml"));
-writeFileSync("dist/SameBrain.html", html);
+for (const file of ["logo.svg", "together.png"])
+  html = html.replaceAll(
+    "/" + file,
+    uri(file, file.endsWith(".png") ? "image/png" : "image/svg+xml"),
+  );
+writeFileSync("dist/VibeMatch.html", html);

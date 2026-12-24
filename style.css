@@ -1,341 +1,380 @@
-@layer samebrain {
-  .appSurface {
-    --ink: var(--color-text-primary);
-    --cream: var(--color-background-body);
-    --paper: var(--color-background-surface);
-    --sun: #ffd54c;
-    --violet: #b999ff;
-    --edge: 2px solid var(--color-border-emphasized);
-    --outline: light-dark(var(--ink), #080810);
-    --subtle: var(--color-text-secondary);
-    --lavender: light-dark(#e8ddff, #43335c);
-    --cream-tint: light-dark(#fff1b8, #503d23);
-    --rose: light-dark(#ffdce9, #573444);
-    --mint: light-dark(#d5f4e6, #25483f);
-    --sky: light-dark(#dbeaff, #293d5b);
-    --studio: light-dark(#e8dfce, #332f42);
-    font:
-      16px "DM Sans Variable",
-      sans-serif;
-    color: var(--ink);
-    background: var(--cream);
-  }
-  .appSurface {
-    min-height: 100vh;
-    background: radial-gradient(var(--studio) 1px, transparent 1.3px) center
-      top/22px 22px;
-  }
-}
-@layer samebrain-base {
+@layer vibematch-base {
   button,
   input,
+  textarea,
   select {
     color: inherit;
     font: inherit;
   }
   button,
-  .row,
   .bar,
   .actions,
   nav,
+  .row,
   .buttons,
-  .trust,
   .chips,
-  .hero,
   footer,
   .language,
   .faces,
   .chat form {
     display: flex;
     align-items: center;
+    gap: var(--spacing-2);
   }
   button {
-    background: none;
-    border: 0;
+    background: transparent;
     padding: 0;
-    font-weight: 700;
+    border: 0;
     cursor: pointer;
-    gap: 9px;
     justify-content: center;
+    font-weight: 550;
     transition:
-      transform 0.16s,
-      box-shadow 0.16s;
+      opacity 0.2s,
+      background 0.2s;
   }
   button:disabled {
-    opacity: 0.52;
+    opacity: 0.45;
     cursor: default;
   }
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    outline: 3px solid #7853d9;
-    outline-offset: 3px;
+  :focus-visible {
+    outline: solid 0.16rem var(--color-accent);
+    outline-offset: 0.25rem;
   }
   svg {
     flex-shrink: 0;
-    stroke-width: 2.2;
+    stroke-width: 1.8;
   }
 }
-@layer samebrain {
+@layer vibematch {
+  .appSurface {
+    --ink: var(--color-text-primary);
+    --paper: var(--color-background-surface);
+    --cream: var(--color-background-body);
+    --subtle: var(--color-text-secondary);
+    --edge: thin solid var(--color-border);
+    --lavender: color-mix(in srgb, var(--color-accent) 12%, var(--paper));
+    --sun: var(--color-accent);
+    --violet: var(--lavender);
+    --cream-tint: var(--color-background-muted);
+    --gutter: clamp(1.4rem, 4.2vw, 5.5rem);
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100dvh;
+    font:
+      400 1.08rem/1.45 "Roboto Condensed Variable",
+      sans-serif;
+  }
   .wrap {
-    width: min(88%, 1160px);
+    width: min(91%, 75rem);
     margin: auto;
   }
   header {
-    background: var(--cream);
     border-bottom: var(--edge);
   }
-  .bar,
-  .row,
-  footer,
-  .language {
-    justify-content: space-between;
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    color: white;
+    border: 0;
   }
   .bar {
-    height: 84px;
-    position: relative;
-  }
-  .logo,
-  h1,
-  h2 {
-    font-family: "Fredoka Variable", sans-serif;
-    letter-spacing: -0.028em;
-    margin: 0;
-    line-height: 1.04;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    padding: 0 clamp(1.35rem, 3vw, 4rem);
+    height: clamp(4.75rem, 7vw, 6.25rem);
   }
   .logo {
-    font-size: 30px;
-    font-weight: 660;
-    gap: 8px;
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    color: inherit;
+    letter-spacing: -0.058em;
+    font-size: clamp(2rem, 2.85vw, 2.9rem);
+    font-weight: 780;
+    line-height: 1;
+    gap: 0.16em;
   }
   .logo img {
-    width: 52px;
+    width: 0.83em;
+    display: block;
+    transform: rotate(-9deg);
   }
   nav {
-    gap: 6px;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    grid-column: 1;
+    grid-row: 1;
+    gap: clamp(1.4rem, 3vw, 3rem);
   }
-  nav button {
-    padding: 10px 16px;
-    border: 2px solid transparent;
-    border-radius: 24px;
-    font-weight: 650;
-    font-size: 16px;
-    gap: 7px;
+  nav button,
+  .user {
+    font-size: 1.09rem;
+    font-weight: 520;
+    white-space: nowrap;
   }
-  nav svg,
-  .tools svg,
-  .row button svg {
-    width: 19px;
-    height: 19px;
+  nav button svg,
+  .menuTrigger {
+    display: none;
   }
-  nav [aria-current] {
-    border-color: var(--ink);
-    background: var(--violet);
-    box-shadow: 2px 2px var(--outline);
+  nav button[aria-current],
+  nav button:hover,
+  footer button:hover {
+    text-underline-offset: 0.35em;
+    text-decoration: underline;
   }
   .actions {
-    gap: 14px;
+    grid-column: 3;
+    justify-self: end;
+    gap: 1.25rem;
   }
-  .circle,
-  .user,
-  .primary,
-  .secondary,
-  .panel,
-  .chips button,
-  dialog,
-  .toast {
-    border: var(--edge);
-    background: var(--paper);
-  }
-  .circle,
-  .user {
-    border-radius: 40px;
-    height: 44px;
-  }
-  .circle {
-    width: 44px;
-    flex: none;
-  }
-  .circle svg {
-    width: 21px;
-  }
-  .user {
-    padding: 0 12px 0 5px;
-    gap: 8px;
-  }
-  .user b {
-    font-size: 20px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    background: #ffc0d9;
-    border: 1.5px solid var(--ink);
-  }
-  .user span {
+  .user strong {
+    font-weight: inherit;
+    max-width: 7em;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 85px;
-    white-space: nowrap;
+  }
+  .overlay .actions button {
+    color: white;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .overlay button:focus-visible,
+  .hero button:focus-visible {
+    outline-color: white;
+  }
+  .overlay .actions svg {
+    color: white;
   }
   .hero {
-    padding: clamp(46px, 5vw, 76px) 0 clamp(44px, 4.3vw, 68px);
+    min-height: max(37rem, 100svh);
     position: relative;
-    justify-content: space-between;
+    isolation: isolate;
+    display: flex;
+    align-items: end;
+    background: #111410;
+    color: white;
+    padding: 7rem var(--gutter) clamp(3.25rem, 8.7svh, 7rem);
+  }
+  .scene,
+  .hero::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    object-position: 60% 45%;
+  }
+  .hero:after {
+    content: "";
+    z-index: -1;
+    background:
+      linear-gradient(
+        to bottom,
+        rgb(0 0 0/0.52),
+        transparent 23%,
+        transparent 56%,
+        rgb(0 0 0/0.32)
+      ),
+      linear-gradient(to right, rgb(0 0 0/0.46), transparent 69%);
+  }
+  [data-theme="dark"] .scene {
+    filter: brightness(0.84);
   }
   .copy {
-    width: 53%;
-    z-index: 1;
+    max-width: 55%;
+  }
+  h1,
+  h2 {
+    color: inherit;
+    font-family: var(--font-family-heading);
+    margin: 0;
+    line-height: 1.03;
+    font-weight: 620;
+    letter-spacing: -0.038em;
   }
   h1 {
+    color: white;
+    font-size: clamp(4rem, min(7.85vw, 12.2svh), 9.5rem);
+    line-height: 0.94;
     font-weight: 650;
-    font-size: clamp(54px, 6.25vw, 84px);
-    letter-spacing: -0.034em;
+    letter-spacing: -0.047em;
   }
-  em {
-    color: var(--violet);
-    font-style: normal;
-    -webkit-text-stroke: 0.055em var(--outline);
-    paint-order: stroke fill;
-    text-shadow: 0 0.056em var(--outline);
-    position: relative;
-  }
-  em svg {
-    position: absolute;
-    width: 71%;
-    bottom: -0.24em;
-    right: -0.02em;
+  h2 {
+    color: inherit;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
   }
   p {
-    line-height: 1.55;
     color: var(--subtle);
+    margin: 1em 0;
   }
   .copy p {
-    font-size: clamp(18px, 1.5vw, 21px);
-    font-weight: 500;
-    max-width: 460px;
-    margin: 34px 0 28px;
-    line-height: 1.48;
+    font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+    max-width: 18em;
+    line-height: 1.28;
+    color: white;
+    margin: 1em 0 1.3em;
+    font-weight: 400;
+    text-wrap: balance;
   }
-  .buttons {
-    gap: 18px;
-  }
+  .find,
   .primary,
-  .secondary {
-    font-size: 18px;
-    border-radius: 16px;
-    padding: 0 25px;
-    height: 60px;
-    box-shadow: 4px 4px var(--outline);
-    font-weight: 780;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    border-width: 2.4px;
+  .secondary,
+  .circle,
+  .chips button {
+    border-radius: var(--radius-full);
+    padding: 0.75rem 1.5rem;
+    border: var(--edge);
+    font-weight: 550;
+    gap: var(--spacing-3);
   }
+  .find {
+    height: 3.75rem;
+    padding: 0 1.85rem;
+    font-size: 1.25rem;
+    font-weight: 610;
+    gap: 1.55rem;
+    border: 0;
+    background: white;
+    color: #19151c;
+  }
+  .find svg,
+  .link svg,
+  .scrollTo svg {
+    transition: transform 0.22s;
+  }
+  .find:hover {
+    background: #eedcff;
+  }
+  .find:hover svg,
+  .link:hover svg {
+    transform: translateX(0.3rem);
+  }
+  .scrollTo {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(3.25rem, 8.7svh, 7rem);
+    border: thin solid #fffc;
+    border-radius: 50%;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .scrollTo:hover svg {
+    transform: translateY(0.2rem);
+  }
+  .interests,
+  .steps {
+    padding: clamp(4rem, 9vw, 9rem) var(--gutter);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9vw;
+    align-items: center;
+  }
+  .steps {
+    background: var(--lavender);
+    align-items: start;
+  }
+  .landing small {
+    font-size: 0.94rem;
+    font-weight: 550;
+    display: block;
+    margin-bottom: 1.8rem;
+  }
+  .landing h2 {
+    font-size: clamp(2.65rem, 4.95vw, 6rem);
+    max-width: 12em;
+  }
+  .landing section:not(.copy) > p {
+    font-size: 1.25rem;
+    max-width: 25em;
+  }
+  .link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    gap: 1rem;
+  }
+  .interests .primary {
+    margin-top: 2rem;
+  }
+  .chips {
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+  .chips button {
+    padding: 0.7rem 1rem;
+    gap: 0.55rem;
+    background: var(--paper);
+  }
+  .chips button[aria-pressed="true"],
   .primary,
   .yellow {
     background: var(--sun);
+    color: var(--color-on-accent);
+    border-color: transparent;
   }
-  .secondary svg,
-  .primary svg {
-    width: 23px;
+  .secondary {
+    background: var(--paper);
   }
-  .trust {
-    gap: 9px;
-    margin-top: 25px;
-    color: var(--subtle);
-    font-weight: 550;
-    font-size: 14px;
+  .chips button:hover,
+  .secondary:hover {
+    border-color: var(--sun);
   }
-  .trust i {
-    height: 4px;
-    width: 4px;
-    background: currentColor;
-    border-radius: 50%;
-    margin: 0 3px;
+  .primary:hover,
+  button.user:hover {
+    opacity: 0.83;
   }
-  .pals {
-    width: 50%;
-    position: absolute;
-    right: -0.6%;
-    top: 50%;
-    transform: translateY(-50%);
-    user-select: none;
-  }
-  .panel,
-  dialog {
-    border-radius: 26px;
-    box-shadow: 5px 5px var(--outline);
-    border-width: 2.4px;
-  }
-  .interests {
-    padding: 28px 32px 32px;
-  }
-  h2 {
-    font-size: 30px;
-    font-weight: 620;
-    letter-spacing: -0.018em;
-  }
-  .interests p {
-    margin: 7px 0 20px;
-    font-size: 16px;
-  }
-  .link {
-    gap: 6px;
-    font-weight: 750;
-  }
-  .chips {
-    gap: 11px;
-    flex-wrap: wrap;
-  }
-  .chips button {
-    padding: 10px 16px;
-    border-radius: 32px;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 650;
-    background: var(--cream);
-    border: 1.7px solid;
-  }
-  .chips span {
-    font-size: 21px;
-    line-height: 1.1;
-  }
-  .chips button:nth-child(5n + 1) {
-    background: var(--cream-tint);
-  }
-  .chips button:nth-child(5n + 2) {
-    background: var(--rose);
-  }
-  .chips button:nth-child(5n + 3) {
-    background: var(--lavender);
-  }
-  .chips button:nth-child(5n + 4) {
-    background: var(--mint);
-  }
-  .chips button:nth-child(5n + 5) {
-    background: var(--sky);
-  }
-  .chips button[aria-pressed="true"] {
-    background: var(--violet);
-    box-shadow: 2px 2px;
+  footer,
+  .language,
+  .row {
+    justify-content: space-between;
   }
   footer {
-    gap: 24px;
-    padding: 36px 0;
-    color: var(--subtle);
-    font-size: 14px;
-    font-weight: 600;
+    padding: 2.6rem var(--gutter);
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-size: 1rem;
   }
   footer span {
     margin-right: auto;
   }
-  footer button {
-    font-weight: 600;
+  .panel,
+  dialog,
+  .toast {
+    background: var(--paper);
+    border: var(--edge);
+    border-radius: var(--radius-container);
+  }
+  dialog {
+    margin: auto;
+  }
+  dialog::backdrop {
+    background: rgb(11 7 17/0.53);
+  }
+  .menuList {
+    display: grid;
+    gap: 1.3rem;
+    margin-block: 1.7rem;
+  }
+  .menuList button {
+    justify-content: start;
+    gap: 1rem;
+  }
+  .circle {
+    padding: 0;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+  }
+  .faces {
+    margin-bottom: 1rem;
+  }
+  .meme,
+  .meme small,
+  .pink {
+    color: #231d25;
   }
   dialog {
     width: min(92%, 550px);
@@ -518,250 +557,6 @@
     padding: 14px 22px;
     border-radius: 15px;
   }
-  @media (hover: hover) {
-    button:not(:disabled):hover {
-      transform: translateY(-2px);
-    }
-    .primary:hover,
-    .secondary:hover {
-      box-shadow: 5px 6px var(--outline);
-    }
-    nav button:not([aria-current]):hover,
-    .circle:hover,
-    .user:hover {
-      background: var(--lavender);
-    }
-    .link:hover,
-    footer button:hover {
-      text-decoration: underline;
-    }
-  }
-  @media (max-width: 1180px) {
-    .wrap {
-      width: 92%;
-    }
-    nav button {
-      padding: 10px;
-    }
-    .interests {
-      padding: 24px;
-    }
-    .chips button {
-      font-size: 14px;
-      padding: 9px 12px;
-    }
-    .buttons button {
-      font-size: 16px;
-      padding: 0 18px;
-      height: 54px;
-    }
-  }
-  @media (max-width: 960px) {
-    .logo {
-      font-size: 25px;
-    }
-    .logo img {
-      width: 44px;
-    }
-    nav {
-      gap: 1px;
-    }
-    nav button {
-      font-size: 14px;
-      padding: 9px;
-    }
-    .user span,
-    .user > svg {
-      display: none;
-    }
-    .user {
-      width: 44px;
-      padding: 0;
-    }
-    .copy p {
-      max-width: 95%;
-    }
-    .buttons {
-      gap: 12px;
-    }
-    .buttons button {
-      font-size: 15px;
-      padding: 0 12px;
-      gap: 6px;
-    }
-  }
-  @media (max-width: 780px) {
-    .bar {
-      height: 68px;
-    }
-    .actions {
-      gap: 9px;
-    }
-    .wrap {
-      width: 90%;
-    }
-    .appSurface {
-      padding-bottom: 80px;
-    }
-    nav {
-      position: fixed;
-      top: auto;
-      bottom: 0;
-      left: 0;
-      transform: none;
-      width: 100%;
-      justify-content: space-around;
-      padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
-      background: var(--paper);
-      border-top: var(--edge);
-      z-index: 5;
-    }
-    nav button {
-      font-size: 12px;
-      flex-direction: column;
-      gap: 3px;
-      padding: 6px 18px;
-      border-radius: 16px;
-    }
-    nav svg {
-      height: 21px;
-      width: 21px;
-    }
-    .hero {
-      flex-direction: column;
-      padding: 24px 0 32px;
-      gap: 12px;
-      text-align: center;
-    }
-    .pals {
-      position: static;
-      transform: none;
-      order: -1;
-      width: min(76%, 320px);
-    }
-    .copy {
-      width: 100%;
-    }
-    h1 {
-      font-size: clamp(39px, 10.7vw, 62px);
-    }
-    .copy p {
-      font-size: 16px;
-      margin: 19px auto;
-      max-width: 375px;
-    }
-    .buttons,
-    .trust {
-      justify-content: center;
-    }
-    .trust {
-      margin-top: 18px;
-      font-size: 13px;
-    }
-    .interests {
-      padding: 21px 18px;
-    }
-    h2 {
-      font-size: 24px;
-    }
-    .interests p {
-      font-size: 14px;
-      margin: 8px 0 15px;
-    }
-    .link {
-      font-size: 14px;
-    }
-    .chips {
-      gap: 8px;
-    }
-    .chips button {
-      padding: 8px 10px;
-      font-size: 13px;
-      gap: 6px;
-    }
-    .chips span {
-      font-size: 18px;
-    }
-    footer {
-      font-size: 12px;
-      gap: 15px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    footer span {
-      display: none;
-    }
-    article,
-    .chat,
-    .center {
-      padding: 20px;
-    }
-    .workspace {
-      padding: 20px 0;
-    }
-  }
-  @media (max-width: 430px) {
-    .buttons button {
-      font-size: 14px;
-      padding: 0 11px;
-      height: 49px;
-      border-radius: 14px;
-      flex: 1;
-    }
-    .buttons button svg {
-      width: 18px;
-    }
-    .logo {
-      font-size: 23px;
-    }
-    .logo img {
-      width: 39px;
-    }
-    .circle,
-    .user {
-      width: 38px;
-      height: 38px;
-    }
-    .ratings button {
-      padding: 0 6px;
-    }
-    nav button {
-      padding: 6px 13px;
-    }
-  }
-  @media (max-width: 360px) {
-    .buttons:not(.ratings) {
-      flex-direction: column;
-    }
-    .copy button {
-      width: 100%;
-      flex: auto;
-    }
-    .logo {
-      font-size: 21px;
-    }
-    .workspace .row button {
-      font-size: 13px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      transition: none !important;
-    }
-  }
-  .interests .chips button:nth-child(n + 8) {
-    display: none;
-  }
-  @media (min-width: 781px) and (max-width: 1100px) {
-    .interests .chips button:nth-child(n + 8) {
-      display: flex;
-    }
-  }
-  @media (max-width: 780px) {
-    .interests .chips button:nth-child(n + 8) {
-      display: flex;
-    }
-  }
   .admin {
     padding: 30px 0;
     max-width: 960px;
@@ -902,12 +697,8 @@
       font-size: 10px;
     }
   }
-  .appSurface {
-    min-height: 100dvh;
-    background-color: var(--cream);
-  }
   @media (max-width: 30rem) {
-    .adminNav {
+    .admin .adminNav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: var(--spacing-1);
@@ -921,113 +712,134 @@
       display: none;
     }
   }
-  .appSurface p {
-    margin-block: 1em;
-  }
-  .appSurface .interests p {
-    margin: 0.4em 0 1.25em;
-  }
-  .appSurface .copy p {
-    margin: 1.65em 0 1.35em;
-  }
-  .appSurface .log p {
-    margin: 0.75em 0;
-  }
-  dialog {
-    margin: auto;
-    color: var(--ink);
-  }
-  .primary,
-  .pink,
-  .yellow,
-  nav [aria-current],
-  .chips button[aria-pressed="true"],
-  .meme,
-  .meme small {
-    color: var(--outline);
-  }
-  .meme small {
-    font-weight: 750;
-  }
-  .admin textarea {
-    background: var(--cream);
-    color: var(--ink);
-  }
   .adminNav {
     display: flex;
     gap: var(--spacing-2);
     flex-wrap: wrap;
     margin-block: var(--spacing-6);
   }
-  [data-theme="dark"] .pals {
-    filter: drop-shadow(0 0 0.12rem #dac7ff55) drop-shadow(0 0 2.4rem #916bfc16);
-  }
-  [data-theme="dark"] .primary,
-  [data-theme="dark"] nav [aria-current] {
-    border-color: var(--outline);
-  }
-  [data-theme="dark"] .chips button:not([aria-pressed="true"]) {
-    border-color: var(--color-border-control);
-  }
-  [data-theme="dark"] .user b {
-    border-color: var(--outline);
-  }
-  [data-theme="dark"] .user {
-    background: var(--paper);
-  }
-  [data-theme="dark"] em {
-    -webkit-text-stroke-color: var(--violet);
-    -webkit-text-stroke-width: 0.009em;
-  }
-  [data-theme="dark"] .logo img {
-    filter: drop-shadow(0 0 0.05rem #fff9ed);
-  }
-  .actions {
-    gap: var(--spacing-2);
+  .admin textarea {
+    background: var(--cream);
+    color: var(--ink);
   }
   .admin .logo {
-    font-size: 1.6rem;
+    font-size: 1.75rem;
   }
-  @media (max-width: 68rem) {
-    .user span,
-    .user > svg {
+  @media (max-width: 56rem) {
+    nav {
+      gap: 1.15rem;
+    }
+    nav button {
+      font-size: 1rem;
+    }
+    .actions {
+      gap: 0.5rem;
+    }
+    .user strong {
       display: none;
     }
-    .user {
-      width: 2.75rem;
-      padding: 0;
+    .copy {
+      max-width: 57%;
+    }
+    .hero {
+      min-height: max(35rem, 100svh);
+    }
+    .scene {
+      object-position: 73% center;
     }
   }
-  @media (max-width: 55rem) and (min-width: 48.8rem) {
-    nav button {
-      padding-inline: 0.28rem;
+  @media (max-width: 45rem) {
+    .bar {
+      height: 4.5rem;
+      grid-template-columns: 1fr auto 1fr;
+      padding-inline: 1rem;
+    }
+    nav,
+    .actions .user,
+    .actions button[aria-label="Settings"] {
+      display: none;
+    }
+    .menuTrigger {
+      display: flex;
+      justify-self: start;
+      width: 2.5rem;
+      height: 2.5rem;
     }
     .logo {
-      font-size: 1.38rem;
+      font-size: 1.95rem;
+    }
+    .scene {
+      object-position: 77% center;
+      height: 86%;
+      mask-image: linear-gradient(black 76%, transparent 100%);
+    }
+    .hero {
+      padding-bottom: 3.1rem;
+      min-height: max(36rem, 100svh);
+    }
+    .hero:after {
+      background: linear-gradient(
+        to bottom,
+        rgb(0 0 0/0.55),
+        transparent 25%,
+        transparent 36%,
+        rgb(0 0 0/0.62) 76%,
+        rgb(0 0 0/0.66)
+      );
+    }
+    .copy {
+      max-width: 100%;
+    }
+    h1 {
+      font-size: clamp(3.3rem, min(14.4vw, 8.4svh), 5.3rem);
+    }
+    .copy p {
+      font-size: 1.2rem;
+      margin: 0.85em 0 1.25em;
+      max-width: 16em;
+    }
+    .find {
+      font-size: 1.125rem;
+      height: 3.35rem;
+      padding: 0 1.5rem;
+      gap: 1.2rem;
+    }
+    .scrollTo {
+      width: 2.85rem;
+      height: 2.85rem;
+      bottom: 3.35rem;
+    }
+    .interests,
+    .steps {
+      grid-template-columns: 1fr;
+      gap: 3.5rem;
+    }
+    footer {
+      font-size: 0.95rem;
+      gap: 1rem;
+    }
+    footer span {
+      width: 100%;
+    }
+    .ratings button {
+      padding: 0 0.6rem;
+      flex: 1;
+      gap: 0.35rem;
+    }
+    .ratings button svg {
+      width: 1.15rem;
+    }
+    article,
+    .chat {
+      padding: 1.25rem;
+    }
+    .admin .logo {
+      font-size: 1.45rem;
     }
   }
-  @media (max-width: 48.75rem) {
-    .appSurface .copy p {
-      margin: 1.15em auto;
-    }
-    .actions {
-      gap: var(--spacing-1);
-    }
-  }
-  @media (max-width: 24rem) {
-    .logo {
-      font-size: 1.25rem;
-      gap: var(--spacing-1);
-    }
-    .logo img {
-      width: 2rem;
-    }
-    .actions {
-      gap: 0;
-    }
-    .user {
-      width: 2.15rem;
-      height: 2.15rem;
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
     }
   }
 }

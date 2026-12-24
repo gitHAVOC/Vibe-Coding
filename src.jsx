@@ -7,18 +7,15 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Stack } from "@astryxdesign/core/Stack";
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/fredoka";
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/roboto-condensed";
 import {
-  Home,
   Smile,
   MessageCircle,
   Users,
   Settings,
-  ChevronDown,
-  Sparkles,
-  Dices,
-  ShieldCheck,
+  Menu,
+  ArrowDown,
+  UserRound,
   ArrowRight,
   ArrowLeft,
   Check,
@@ -42,7 +39,7 @@ import Admin from "./Admin.jsx";
 const categories = [
   "😂 Relatable",
   "🎬 Bollywood",
-  "💀 Dark humour",
+  "💀 Dark humor",
   "🎮 Gaming",
   "💻 Corporate",
   "🏏 Cricket",
@@ -199,7 +196,7 @@ function App() {
   }
   function enter(action) {
     setNext(action);
-    if (!adult) show("Welcome to SameBrain");
+    if (!adult) show("Welcome to VibeMatch");
     else start(action);
   }
   function start(action) {
@@ -342,36 +339,45 @@ function App() {
       </select>
     </label>
   );
-  const menu = { Home, Memes: Smile, Chat: MessageCircle, Friends: Users };
+  const menu = { Memes: Smile, Chat: MessageCircle, Friends: Users };
+  const navItems = Object.entries(menu).map(([p, Icon]) => (
+    <button
+      key={p}
+      aria-current={page === p ? "page" : undefined}
+      onClick={() => {
+        close();
+        if (p === "Friends") enter("friends");
+        if (p === "Chat") partner ? enter("resume") : enter("random");
+        if (p === "Memes") deck.length ? navigate(p) : enter("browse");
+      }}
+    >
+      <Icon size={20} />
+      {p === "Chat" && !partner ? "Random chat" : p}
+    </button>
+  ));
   const topicTitle = "Your interests";
   const profile = modal === "Your profile";
   const report = modal === "Report chat" || modal === "Report meme";
   return (
     <>
-      <header>
-        <div className="wrap bar">
-          <button className="logo" onClick={() => navigate("Home")}>
-            <img src="/logo.svg" alt="" />
-            SameBrain
+      <header className={page === "Home" ? "overlay" : ""}>
+        <section className="bar">
+          <button
+            className="menuTrigger"
+            aria-label="Menu"
+            onClick={() => show("Menu")}
+          >
+            <Menu />
           </button>
-          <nav>
-            {Object.entries(menu).map(([p, Icon]) => (
-              <button
-                key={p}
-                aria-current={page === p ? "page" : undefined}
-                onClick={() => {
-                  if (p === "Home") navigate(p);
-                  if (p === "Friends") enter("friends");
-                  if (p === "Chat") partner ? enter("resume") : enter("random");
-                  if (p === "Memes")
-                    deck.length ? navigate(p) : enter("browse");
-                }}
-              >
-                <Icon />
-                {p}
-              </button>
-            ))}
-          </nav>
+          <nav aria-label="Main">{navItems}</nav>
+          <button
+            className="logo"
+            aria-label="VibeMatch home"
+            onClick={() => navigate("Home")}
+          >
+            VibeMatch
+            <img src="/logo.svg" alt="💜" />
+          </button>
           <div className="actions">
             <Stack direction="horizontal" gap={1} vAlign="center">
               <Toggle />
@@ -387,71 +393,98 @@ function App() {
               aria-label="Your profile"
               onClick={() => show("Your profile")}
             >
-              <b>{avatars[avatar]}</b>
-              <span>{name}</span>
-              <ChevronDown size={16} />
+              {avatar ? <b>{avatars[avatar]}</b> : <UserRound size={19} />}
+              <strong>{name === "Guest" ? "Profile" : name}</strong>
             </button>
           </div>
-        </div>
+        </section>
       </header>
-      <main className="wrap">
+      <main className={page === "Home" ? "landing" : "wrap"}>
         {page === "Home" ? (
           <>
             <section className="hero">
-              <div className="copy">
+              <img
+                className="scene"
+                src="/together.png"
+                fetchPriority="high"
+                alt="Two people sharing a laugh at an outdoor café"
+              />
+              <section className="copy">
                 <h1>
-                  Same humour.
+                  Same humor.
                   <br />
-                  <em>
-                    New friends.
-                    <svg viewBox="0 0 330 26" aria-hidden="true">
-                      <path
-                        d="M4 21Q150 -6 325 13Q224 5 121 22"
-                        fill="none"
-                        stroke="#ffca36"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </em>
+                  Same vibe.
                 </h1>
                 <p>
-                  Swipe memes, match with people who get your humour, and chat
-                  anonymously.
+                  Discover people who laugh at the same stupid things you do.
                 </p>
-                <div className="buttons">
-                  <button className="primary" onClick={() => enter("match")}>
-                    <Sparkles fill="currentColor" />
-                    Match my vibe
-                  </button>
-                  <button className="secondary" onClick={() => enter("random")}>
-                    <Dices />
-                    Random chat
-                  </button>
-                </div>
-                <div className="trust">
-                  <ShieldCheck size={19} />
-                  18+ only <i /> No sign-up needed
-                </div>
-              </div>
-              <img
-                className="pals"
-                src="/pals.svg"
-                alt="A yellow smiley in headphones and a purple star laughing together"
-              />
-            </section>
-            <section className="interests panel">
-              <div className="row">
-                <h2>What’s your vibe?</h2>
-                <button className="link" onClick={() => show(topicTitle)}>
-                  View all <ArrowRight size={18} />
+                <button className="find" onClick={() => enter("match")}>
+                  Find My Vibe <ArrowRight size={23} />
                 </button>
-              </div>
-              <p>Pick a few interests to personalise your matches.</p>
-              {chips()}
+              </section>
+              <button
+                className="scrollTo"
+                aria-label="Explore interests"
+                onClick={() =>
+                  document
+                    .getElementById("interests")
+                    .scrollIntoView({
+                      behavior: window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                      ).matches
+                        ? "instant"
+                        : "smooth",
+                    })
+                }
+              >
+                <ArrowDown size={26} />
+              </button>
+            </section>
+            <section className="interests" id="interests">
+              <section>
+                <small>01 / Your interests</small>
+                <h2>What makes you laugh?</h2>
+                <p>
+                  Choose at least three interests. We’ll start your meme deck
+                  with the things you find funny.
+                </p>
+                <button className="link" onClick={() => show(topicTitle)}>
+                  View all interests <ArrowRight size={18} />
+                </button>
+              </section>
+              <section>
+                {chips()}
+                <button className="primary" onClick={() => enter("match")}>
+                  Find My Vibe <ArrowRight size={19} />
+                </button>
+              </section>
+            </section>
+            <section className="steps">
+              <section>
+                <small>02 / Your sense of humor</small>
+                <h2>Swipe through ten memes.</h2>
+                <p>
+                  Pass, like or love each one. Your reactions help us find
+                  someone who gets the joke.
+                </p>
+                <button className="link" onClick={() => enter("browse")}>
+                  Explore memes <ArrowRight size={18} />
+                </button>
+              </section>
+              <section>
+                <small>03 / Your first chat</small>
+                <h2>Start with a shared laugh.</h2>
+                <p>
+                  Chat under a nickname. If you both want to stay in touch, add
+                  each other as friends.
+                </p>
+                <button className="link" onClick={() => enter("random")}>
+                  Try random chat <ArrowRight size={18} />
+                </button>
+              </section>
             </section>
             <footer>
-              <span>© SameBrain</span>
+              <span>© VibeMatch · 18+</span>
               <button onClick={() => show("Community guidelines")}>
                 Community guidelines
               </button>
@@ -549,7 +582,7 @@ function App() {
                       mode === "browse" ? enter("match") : find("match")
                     }
                   >
-                    {mode === "browse" ? "Match my vibe" : "Find a match"}
+                    {mode === "browse" ? "Find My Vibe" : "Find a match"}
                     <ArrowRight />
                   </button>
                   <button onClick={() => start("browse")}>Browse again</button>
@@ -677,7 +710,18 @@ function App() {
       </main>
       {modal && (
         <Modal title={modal} close={close}>
-          {modal === "Welcome to SameBrain" && (
+          {modal === "Menu" && (
+            <section className="menuList">
+              {navItems}
+              <button onClick={() => show("Settings")}>
+                <Settings size={20} /> Settings
+              </button>
+              <button onClick={() => show("Your profile")}>
+                <UserRound size={20} /> Profile
+              </button>
+            </section>
+          )}
+          {modal === "Welcome to VibeMatch" && (
             <>
               <p>
                 This is an 18+ preview with fictional matches and scripted
@@ -861,7 +905,7 @@ function App() {
           )}
           {modal === "About this preview" && (
             <p>
-              SameBrain is a frontend prototype. Matches, replies and friend
+              VibeMatch is a frontend prototype. Matches, replies and friend
               approvals are simulated. Preferences stay in your browser. The
               demo uses English sample content.
             </p>

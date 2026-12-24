@@ -18,21 +18,23 @@ import { themes, defaultThemeSlug } from "./astryx-themes";
 import { storage } from "./storage";
 
 const brand = defineTheme({
-  name: "samebrain",
+  name: "vibematch",
   extends: themes[defaultThemeSlug],
   tokens: {
-    "--color-background-body": ["#fff9ed", "#171521"],
-    "--color-background-surface": ["#fffefa", "#252231"],
-    "--color-background-card": ["#fffefa", "#252231"],
-    "--color-background-muted": ["#f2ebe0", "#343044"],
-    "--color-text-primary": ["#211d21", "#fff9ed"],
+    "--font-family-body": '"Roboto Condensed Variable", sans-serif',
+    "--font-family-heading": '"Roboto Condensed Variable", sans-serif',
+    "--color-background-body": ["#faf8f6", "#151218"],
+    "--color-background-surface": ["#ffffff", "#211e25"],
+    "--color-background-card": ["#ffffff", "#211e25"],
+    "--color-background-muted": ["#f2eff2", "#343044"],
+    "--color-text-primary": ["#211d21", "#faf8f6"],
     "--color-text-secondary": ["#554f53", "#d2cbde"],
-    "--color-accent": ["#653fa8", "#c6a5ff"],
+    "--color-accent": ["#5a2863", "#c6a5ff"],
     "--color-on-accent": ["#ffffff", "#21172e"],
     "--color-border-control": ["#8c8190", "#aba1ba"],
     "--color-border-emphasized": ["#211d21", "#756c89"],
     "--color-border": ["#dbd5ca", "#504859"],
-    "--radius-element": "0.85rem",
+    "--radius-element": "1.5rem",
     "--radius-container": "1.5rem",
   },
 });

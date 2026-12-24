@@ -1,5 +1,5 @@
 {
-  "name": "samebrain",
+  "name": "vibematch",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,8 +12,7 @@
     "@astryxdesign/cli": "^0.7.35",
     "@astryxdesign/core": "^0.7.35",
     "@astryxdesign/theme-neutral": "^0.7.35",
-    "@fontsource-variable/dm-sans": "^5.3.1",
-    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/roboto-condensed": "^5.3.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
