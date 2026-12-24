@@ -14,7 +14,7 @@ import {
   Users,
   Settings,
   Menu,
-  ArrowDown,
+  Plus,
   UserRound,
   ArrowRight,
   ArrowLeft,
@@ -300,15 +300,8 @@ function App() {
   }
   const chips = (all = false) => (
     <div className="chips">
-      {(all
-        ? categories
-        : [
-            ...likes,
-            ...categories.map((_, i) => i).filter((i) => !likes.includes(i)),
-          ].slice(0, 10)
-      ).map((item, k) => {
-        const i = all ? k : item,
-          [emoji, ...words] = categories[i].split(" ");
+      {categories.slice(0, all ? categories.length : 9).map((item, i) => {
+        const [emoji, ...words] = categories[i].split(" ");
         return (
           <button
             key={i}
@@ -317,10 +310,16 @@ function App() {
           >
             <span>{emoji}</span>
             {words.join(" ")}
-            {likes.includes(i) && <Check size={16} />}
+            {all && likes.includes(i) && <Check size={16} />}
           </button>
         );
       })}
+      {!all && (
+        <button className="more" onClick={() => show(topicTitle)}>
+          <Plus size={17} />
+          View all
+        </button>
+      )}
       {all && (
         <button disabled>
           <Lock size={16} />
@@ -360,7 +359,7 @@ function App() {
   const report = modal === "Report chat" || modal === "Report meme";
   return (
     <>
-      <header className={page === "Home" ? "overlay" : ""}>
+      <header>
         <section className="bar">
           <button
             className="menuTrigger"
@@ -403,88 +402,39 @@ function App() {
         {page === "Home" ? (
           <>
             <section className="hero">
-              <img
-                className="scene"
-                src="/together.png"
-                fetchPriority="high"
-                alt="Two people sharing a laugh at an outdoor café"
-              />
               <section className="copy">
                 <h1>
-                  Same humor.
-                  <br />
-                  Same vibe.
+                  Same humor. <em>Same vibe.</em>
                 </h1>
                 <p>
                   Discover people who laugh at the same stupid things you do.
                 </p>
-                <button className="find" onClick={() => enter("match")}>
-                  Find My Vibe <ArrowRight size={23} />
-                </button>
               </section>
-              <button
-                className="scrollTo"
-                aria-label="Explore interests"
-                onClick={() =>
-                  document
-                    .getElementById("interests")
-                    .scrollIntoView({
-                      behavior: window.matchMedia(
-                        "(prefers-reduced-motion: reduce)",
-                      ).matches
-                        ? "instant"
-                        : "smooth",
-                    })
-                }
-              >
-                <ArrowDown size={26} />
-              </button>
-            </section>
-            <section className="interests" id="interests">
-              <section>
-                <small>01 / Your interests</small>
-                <h2>What makes you laugh?</h2>
-                <p>
-                  Choose at least three interests. We’ll start your meme deck
-                  with the things you find funny.
+              <section className="topics" aria-label="Choose interests">
+                <p aria-live="polite">
+                  {likes.length >= 3
+                    ? likes.length + " interests selected"
+                    : "Pick at least 3 interests" +
+                      (likes.length ? " · " + likes.length + " selected" : "")}
                 </p>
-                <button className="link" onClick={() => show(topicTitle)}>
-                  View all interests <ArrowRight size={18} />
-                </button>
-              </section>
-              <section>
                 {chips()}
-                <button className="primary" onClick={() => enter("match")}>
-                  Find My Vibe <ArrowRight size={19} />
+              </section>
+              <section className="start">
+                <button className="primary find" onClick={() => enter("match")}>
+                  Find My Vibe <ArrowRight size={22} />
+                </button>
+                <button className="secondary" onClick={() => enter("random")}>
+                  Random chat
                 </button>
               </section>
-            </section>
-            <section className="steps">
-              <section>
-                <small>02 / Your sense of humor</small>
-                <h2>Swipe through ten memes.</h2>
-                <p>
-                  Pass, like or love each one. Your reactions help us find
-                  someone who gets the joke.
-                </p>
-                <button className="link" onClick={() => enter("browse")}>
-                  Explore memes <ArrowRight size={18} />
-                </button>
-              </section>
-              <section>
-                <small>03 / Your first chat</small>
-                <h2>Start with a shared laugh.</h2>
-                <p>
-                  Chat under a nickname. If you both want to stay in touch, add
-                  each other as friends.
-                </p>
-                <button className="link" onClick={() => enter("random")}>
-                  Try random chat <ArrowRight size={18} />
-                </button>
-              </section>
+              <p className="guide">
+                Swipe through 10 memes <ArrowRight size={15} /> Match on humor{" "}
+                <ArrowRight size={15} /> Chat anonymously
+              </p>
             </section>
             <footer>
               <span>© VibeMatch · 18+</span>
+              <button onClick={() => enter("browse")}>Explore memes</button>
               <button onClick={() => show("Community guidelines")}>
                 Community guidelines
               </button>

@@ -17,9 +17,5 @@ html = html
     () =>
       "<script>" + js.replaceAll("</script", "<\\/script") + "</script></body>",
   );
-for (const file of ["logo.svg", "together.png"])
-  html = html.replaceAll(
-    "/" + file,
-    uri(file, file.endsWith(".png") ? "image/png" : "image/svg+xml"),
-  );
+html = html.replaceAll("/logo.svg", uri("logo.svg", "image/svg+xml"));
 writeFileSync("dist/VibeMatch.html", html);
