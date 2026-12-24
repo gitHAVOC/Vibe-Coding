@@ -1,0 +1,30 @@
+{
+  "name": "vibematch-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "check": "tsc --noEmit",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fastify/rate-limit": "^10.3.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "socket.io-client": "^4.8.4",
+    "typescript": "^5.9.3"
+  }
+}

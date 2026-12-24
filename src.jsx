@@ -1,3 +1,5 @@
+import { live, api, useLive, signIn } from "./liveClient.js";
+import LiveAdmin from "./LiveAdmin.jsx";
 import wordmark from "./vibematch.svg?inline";
 import "./layers.css";
 import "@astryxdesign/core/reset.css";
@@ -191,7 +193,28 @@ function App() {
     last.current?.scrollIntoView({ block: "nearest" });
   }, [messages, page]);
   const close = () => show("");
+  const [culture, changeCulture] = useSaved("culture", "");
+  const [pace, changePace] = useSaved("pace", "");
+  const profileData = {
+    alias: name,
+    avatar,
+    language,
+    topics: likes,
+    culture: culture || null,
+    pace: pace || null,
+  };
+  const net = useLive({
+    profile: profileData,
+    notify,
+    go,
+    pair,
+    write,
+    wait,
+    show,
+    setMode,
+  });
   function navigate(p) {
+    if (live && p !== "Chat") net.leave();
     go(p);
     close();
     window.scrollTo(0, 0);
@@ -206,6 +229,23 @@ function App() {
     if (action === "match" && likes.length < 3) {
       show("Pick at least 3 interests");
       return;
+    }
+    if (live) {
+      if (action === "resume") return navigate("Chat");
+      net.leave();
+      return net.run(async () => {
+        await net.prepare();
+        if (action === "random") return net.join("random");
+        if (action === "friends") {
+          await net.list();
+          return navigate("Friends");
+        }
+        const { cards } = await api("/feed", {});
+        deal(cards);
+        vote([]);
+        setMode(action);
+        navigate("Memes");
+      });
     }
     if (action === "random") return find("random");
     if (action === "friends") return navigate("Friends");
@@ -237,13 +277,18 @@ function App() {
     navigate("Chat");
   }
   function find(kind) {
+    if (live)
+      return net.run(async () => {
+        if (net.room) await net.emit("room:skip", { roomId: net.room.roomId });
+        net.join(kind);
+      });
     setMode(kind);
     navigate("Waiting");
     wait(true);
   }
   const firstLike = deck[votes.findIndex((x) => x === "like" || x === "love")];
   useEffect(() => {
-    if (page !== "Waiting" || !waiting) return;
+    if (live || page !== "Waiting" || !waiting) return;
     const pool = people.filter((p) => !blocked.includes(p) && p !== partner);
     const id = setTimeout(() => {
       wait(false);
@@ -258,8 +303,16 @@ function App() {
     }, 1600);
     return () => clearTimeout(id);
   }, [page, waiting]);
-  const current = deck[votes.length];
+  const card = deck[votes.length];
+  const current = live ? card?.topic : card;
   function react(action) {
+    if (live)
+      return net.run(async () => {
+        const id = action === "undo" ? deck[votes.length - 1]?.id : card?.id;
+        if (!id) return;
+        await api("/reactions", { id, action });
+        vote(action === "undo" ? votes.slice(0, -1) : [...votes, action]);
+      });
     if (current !== undefined) vote([...votes, action]);
   }
   useEffect(() => {
@@ -279,6 +332,13 @@ function App() {
   function send(e) {
     e.preventDefault();
     if (!draft.trim()) return;
+    if (live)
+      return net.run(async () => {
+        const text = draft.trim();
+        await net.emit("chat:send", { roomId: net.room.roomId, text });
+        write((m) => [...m, { text, me: true }]);
+        setDraft((d) => (d === draft ? "" : d));
+      });
     write((m) => [...m, { text: draft.trim(), me: true }]);
     setDraft("");
     clearTimeout(timer.current);
@@ -349,7 +409,7 @@ function App() {
         close();
         if (p === "Friends") enter("friends");
         if (p === "Chat") partner ? enter("resume") : enter("random");
-        if (p === "Memes") deck.length ? navigate(p) : enter("browse");
+        if (p === "Memes") !live && deck.length ? navigate(p) : enter("browse");
       }}
     >
       <Icon size={20} />
@@ -440,9 +500,13 @@ function App() {
               <button onClick={() => show("Community guidelines")}>
                 Community guidelines
               </button>
-              <button onClick={() => show("About this preview")}>
-                About this preview
-              </button>
+              {live ? (
+                <a href="#appeal">Appeals</a>
+              ) : (
+                <button onClick={() => show("About this preview")}>
+                  About this preview
+                </button>
+              )}
             </footer>
           </>
         ) : (
@@ -451,7 +515,7 @@ function App() {
               <button className="link" onClick={() => navigate("Home")}>
                 <ArrowLeft size={18} /> Home
               </button>
-              <small>Local preview</small>
+              <small>{live ? "Live session" : "Local preview"}</small>
             </div>
             {page === "Memes" &&
               (current !== undefined ? (
@@ -484,9 +548,9 @@ function App() {
                     }}
                   >
                     <small>{categories[current]}</small>
-                    <h2>{jokes[current][1]}</h2>
+                    <h2>{live ? card.title : jokes[current][1]}</h2>
                     <strong>{jokes[current][0]}</strong>
-                    <h2>{jokes[current][2]}</h2>
+                    <h2>{live ? card.caption : jokes[current][2]}</h2>
                   </div>
                   <div className="buttons ratings">
                     <button className="secondary" onClick={() => react("pass")}>
@@ -507,8 +571,10 @@ function App() {
                   </div>
                   <div className="row">
                     <button
-                      disabled={!votes.length}
-                      onClick={() => vote(votes.slice(0, -1))}
+                      disabled={!votes.length || votes.at(-1) === "report"}
+                      onClick={() =>
+                        live ? react("undo") : vote(votes.slice(0, -1))
+                      }
                     >
                       <RotateCcw />
                       Undo
@@ -525,8 +591,8 @@ function App() {
                     {votes.length ? "That’s your deck!" : "No more cards"}
                   </h2>
                   <p>
-                    {votes.filter((x) => x !== "pass").length} likes and loves ·{" "}
-                    {language}
+                    {votes.filter((x) => ["like", "love"].includes(x)).length}{" "}
+                    likes and loves · {language}
                   </p>
                   <button
                     className="primary"
@@ -544,13 +610,26 @@ function App() {
               <div className="panel center">
                 <img width="105" src="/logo.svg" alt="" />
                 <h2>
-                  {waiting ? "Finding a demo match…" : "No new demo matches"}
+                  {live
+                    ? waiting
+                      ? "Finding your match…"
+                      : "Queue unavailable"
+                    : waiting
+                      ? "Finding a demo match…"
+                      : "No new demo matches"}
                 </h2>
                 <p>
-                  {waiting
-                    ? language + " · Simulated pairing"
-                    : "Manage blocked profiles in Settings."}
+                  {live
+                    ? language + " · Waiting for another person"
+                    : waiting
+                      ? language + " · Simulated pairing"
+                      : "Manage blocked profiles in Settings."}
                 </p>
+                {live && net.offer && mode === "match" && (
+                  <button onClick={() => net.join("random")}>
+                    Switch to random chat
+                  </button>
+                )}
                 <button className="secondary" onClick={() => navigate("Home")}>
                   {waiting ? "Cancel" : "Back home"}
                 </button>
@@ -560,17 +639,25 @@ function App() {
               <section className="chat panel">
                 <div className="row">
                   <h2>
-                    {avatars[people.indexOf(partner)]} {partner}
+                    {avatars[live ? net.room?.avatar : people.indexOf(partner)]}{" "}
+                    {partner}
                   </h2>
                   <button
                     onClick={() => show("Friend request")}
-                    disabled={friends.includes(partner)}
+                    disabled={
+                      live ? net.room?.friend : friends.includes(partner)
+                    }
                   >
                     <UserPlus />
-                    {friends.includes(partner) ? "Friends" : "Connect"}
+                    {(live ? net.room?.friend : friends.includes(partner))
+                      ? "Friends"
+                      : "Connect"}
                   </button>
                 </div>
-                <small>Demo partner · Scripted replies · {language}</small>
+                <small>
+                  {live ? "Private chat" : "Demo partner · Scripted replies"} ·{" "}
+                  {language}
+                </small>
                 <div className="log" aria-live="polite">
                   <div className="prompt">
                     <button
@@ -579,7 +666,12 @@ function App() {
                     >
                       <Shuffle />
                     </button>
-                    {mode === "match" && firstLike !== undefined && (
+                    {live && net.room?.card && (
+                      <p>
+                        {net.room.card.title} — {net.room.card.caption}
+                      </p>
+                    )}
+                    {!live && mode === "match" && firstLike !== undefined && (
                       <b>{categories[firstLike]} · </b>
                     )}{" "}
                     {prompts[prompt]}
@@ -627,7 +719,36 @@ function App() {
               <div className="panel center">
                 <Users size={44} />
                 <h2>Friends</h2>
-                {friends.length ? (
+                {live ? (
+                  <>
+                    {net.friends.length ? (
+                      net.friends.map((f) => (
+                        <div key={f.id}>
+                          {f.alias}{" "}
+                          <button
+                            onClick={() =>
+                              net.run(async () => {
+                                await api(
+                                  "/friends/" + f.id,
+                                  undefined,
+                                  "DELETE",
+                                );
+                                await net.list();
+                              })
+                            }
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))
+                    ) : (
+                      <p>
+                        No saved friends yet. Both people must sign in to save a
+                        connection.
+                      </p>
+                    )}
+                  </>
+                ) : friends.length ? (
                   friends.map((p) => (
                     <div className="row friend" key={p}>
                       <button
@@ -673,11 +794,44 @@ function App() {
               </button>
             </section>
           )}
+          {live && modal === "Sign in" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                net.run(async () => {
+                  await signIn(profileData, {
+                    email: data.get("email"),
+                    password: data.get("password"),
+                  });
+                  location.reload();
+                });
+              }}
+            >
+              <p>
+                Use your invited account. Your guest session will be replaced.
+              </p>
+              <input required name="email" type="email" placeholder="Email" />
+              <input
+                required
+                name="password"
+                type="password"
+                placeholder="Password"
+              />
+              <label>
+                <input type="checkbox" required /> I’m at least 18 and agree to
+                the community guidelines.
+              </label>
+              <button className="primary">Sign in</button>
+            </form>
+          )}
           {modal === "Welcome to VibeMatch" && (
             <>
               <p>
-                This is an 18+ preview with fictional matches and scripted
-                replies. Be respectful and keep personal information private.
+                {live
+                  ? "You may meet real people in this 18+ chat."
+                  : "This is an 18+ preview with fictional matches and scripted replies."}{" "}
+                Be respectful and keep personal information private.
               </p>
               <p>By continuing, you confirm you’re at least 18.</p>
               <button
@@ -762,21 +916,68 @@ function App() {
           {modal === "Settings" && (
             <>
               <ModePicker />
+              {live && (
+                <>
+                  <label className="language">
+                    Meme references
+                    <select
+                      value={culture}
+                      onChange={(e) => changeCulture(e.target.value)}
+                    >
+                      <option value="">No preference</option>
+                      <option>Indian</option>
+                      <option>Global</option>
+                      <option>Mixed</option>
+                    </select>
+                  </label>
+                  <label className="language">
+                    Conversation length
+                    <select
+                      value={pace}
+                      onChange={(e) => changePace(e.target.value)}
+                    >
+                      <option value="">No preference</option>
+                      <option>Short</option>
+                      <option>Long</option>
+                    </select>
+                  </label>
+                </>
+              )}
               {prefs}
               <Button
                 label="Edit interests"
                 width="100%"
                 onClick={() => show(topicTitle)}
               />{" "}
-              <p>Blocked profiles ({blocked.length})</p>
-              {blocked.map((b) => (
-                <div className="row" key={b}>
-                  {b}
-                  <button onClick={() => block(blocked.filter((x) => x !== b))}>
-                    Unblock
+              {live ? (
+                <>
+                  <button onClick={() => show("Sign in")}>Sign in</button>
+                  <button
+                    onClick={() =>
+                      net.run(async () => {
+                        await api("/sessions", undefined, "DELETE");
+                        sessionStorage.removeItem("vm.session");
+                        location.reload();
+                      })
+                    }
+                  >
+                    End session
                   </button>
-                </div>
-              ))}
+                </>
+              ) : (
+                <p>Blocked profiles ({blocked.length})</p>
+              )}
+              {!live &&
+                blocked.map((b) => (
+                  <div className="row" key={b}>
+                    {b}
+                    <button
+                      onClick={() => block(blocked.filter((x) => x !== b))}
+                    >
+                      Unblock
+                    </button>
+                  </div>
+                ))}
               <Button
                 label="Done"
                 variant="primary"
@@ -789,28 +990,39 @@ function App() {
           {modal === "Friend request" && (
             <>
               <p>
-                Simulate a mutual friend request with {partner}? This connection
-                stays on this device.
+                {live
+                  ? "Both people must agree and sign in to save a connection."
+                  : "Simulate a mutual friend request on this device?"}
               </p>
               <button
                 className="primary full"
                 onClick={() => {
+                  if (live)
+                    return net.run(async () => {
+                      await net.emit("friend:consent", {
+                        roomId: net.room.roomId,
+                        accept: true,
+                      });
+                      close();
+                    });
                   save([...friends, partner]);
                   close();
                 }}
               >
-                Simulate acceptance
+                {live ? "Request connection" : "Simulate acceptance"}
               </button>
             </>
           )}
           {modal === "Block user" && (
             <>
-              <p>
-                End this chat and prevent future demo matches with {partner}?
-              </p>
+              <p>End this chat and prevent future matches with {partner}?</p>
               <button
                 className="primary full"
                 onClick={() => {
+                  if (live)
+                    return net.run(() =>
+                      net.emit("room:block", { roomId: net.room.roomId }),
+                    );
                   block([...blocked, partner]);
                   save(friends.filter((p) => p !== partner));
                   pair("");
@@ -824,13 +1036,31 @@ function App() {
           {report && (
             <>
               <p>
-                Choose a reason. Reports stay on this device during the preview.
+                Choose a reason.{" "}
+                {live
+                  ? "Your report goes to moderators without the chat transcript."
+                  : "Reports stay on this device during the preview."}
               </p>
               {["Spam", "Harassment", "Inappropriate content"].map((r) => (
                 <button
                   key={r}
                   className="secondary full"
                   onClick={() => {
+                    if (live)
+                      return net.run(async () => {
+                        if (modal === "Report meme") {
+                          await api("/memes/" + card.id + "/report", {
+                            reason: r,
+                          });
+                          vote([...votes, "report"]);
+                        } else
+                          await api("/reports", {
+                            roomId: net.room.roomId,
+                            reason: r,
+                          });
+                        notify("Report sent");
+                        close();
+                      });
                     record([
                       ...reports,
                       modal === "Report meme"
@@ -878,7 +1108,11 @@ function render() {
   root.render(
     <Appearance>
       {route.startsWith("#admin") || route.startsWith("#appeal") ? (
-        <Admin route={route} />
+        live ? (
+          <LiveAdmin route={route} />
+        ) : (
+          <Admin route={route} />
+        )
       ) : (
         <App />
       )}
