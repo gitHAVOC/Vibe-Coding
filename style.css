@@ -640,22 +640,8 @@
     display: flex;
     flex-direction: column;
   }
-  .appSurface:has(.landing) > header,
-  .landing > footer {
-    background: color-mix(in srgb, var(--cream) 78%, transparent);
-  }
   .landing > footer {
     color: color-mix(in srgb, var(--ink) 75%, var(--subtle));
-  }
-  @supports (
-    (backdrop-filter: blur(1rem)) or (-webkit-backdrop-filter: blur(1rem))
-  ) {
-    .appSurface:has(.landing) > header,
-    .landing > footer {
-      background: color-mix(in srgb, var(--cream) 44%, transparent);
-      -webkit-backdrop-filter: blur(1.4rem) saturate(135%);
-      backdrop-filter: blur(1.4rem) saturate(135%);
-    }
   }
   .landing {
     display: flex;
