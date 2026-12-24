@@ -360,6 +360,7 @@ function App() {
   const report = modal === "Report chat" || modal === "Report meme";
   return (
     <>
+      {page === "Home" && <VibeGlow />}
       <header>
         <section className="bar">
           <button
@@ -403,7 +404,6 @@ function App() {
         {page === "Home" ? (
           <>
             <section className="hero">
-              <VibeGlow />
               <section className="copy">
                 <h1>
                   Same humor. <em>Same vibe.</em>
