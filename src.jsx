@@ -5,6 +5,7 @@ import { Appearance, Toggle, ModePicker } from "./Appearance";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Stack } from "@astryxdesign/core/Stack";
+import VibeGlow from "./VibeGlow";
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/roboto-condensed";
@@ -402,6 +403,7 @@ function App() {
         {page === "Home" ? (
           <>
             <section className="hero">
+              <VibeGlow />
               <section className="copy">
                 <h1>
                   Same humor. <em>Same vibe.</em>
