@@ -549,7 +549,15 @@ function App() {
                   >
                     <small>{categories[current]}</small>
                     <h2>{live ? card.title : jokes[current][1]}</h2>
-                    <strong>{jokes[current][0]}</strong>
+                    {live && card.image ? (
+                      <img
+                        src={card.image}
+                        alt={card.title}
+                        style={{ maxHeight: "24vh", maxWidth: "100%" }}
+                      />
+                    ) : (
+                      <strong>{jokes[current][0]}</strong>
+                    )}
                     <h2>{live ? card.caption : jokes[current][2]}</h2>
                   </div>
                   <div className="buttons ratings">

@@ -24,10 +24,7 @@ export async function serveWeb(app: FastifyInstance) {
       res
         .type("text/html")
         .send(
-          html.replace(
-            "<head>",
-            '<head><meta name="vm-live" content="1"><script src="/socket.io/socket.io.js"></script>',
-          ),
+          html.replace("<head>", '<head><meta name="vm-live" content="1">'),
         ),
     );
   } catch (e: any) {

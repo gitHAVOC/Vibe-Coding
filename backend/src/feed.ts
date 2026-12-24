@@ -1,3 +1,4 @@
+import { signedImage } from "./providers.ts";
 import { type Ctx, type DB, type User, fail } from "./core.ts";
 import { z } from "zod";
 import type { FastifyRequest } from "fastify";
@@ -99,10 +100,15 @@ async function draw(db: DB, user: User) {
   // Never expose rights metadata; prefer unseen cards before repeating a small inventory.
   await db.query("select id from users where id=$1 for update", [user.id]);
   const { rows } = await db.query<
-    Card & { likes: number; seen: boolean; recent: boolean }
+    Card & {
+      image_path: string | null;
+      likes: number;
+      seen: boolean;
+      recent: boolean;
+    }
   >(
     `
-    select m.id,m.topic,m.title,m.caption,m.language,
+    select m.id,m.topic,m.title,m.caption,m.language,m.image_path,
       (select count(*)::int from meme_draws where meme_id=m.id and vote>0) likes,
       d.user_id is not null seen, coalesce(d.current_deck,false) recent
     from memes m left join meme_draws d on m.id=d.meme_id and d.user_id=$1
@@ -132,13 +138,16 @@ async function draw(db: DB, user: User) {
     if (chosen.size === 10) break;
     chosen.add(m);
   }
-  const cards = [...chosen].map(({ id, topic, title, caption, language }) => ({
-    id,
-    topic,
-    title,
-    caption,
-    language,
-  }));
+  const cards = [...chosen].map(
+    ({ id, topic, title, caption, language, image_path }) => ({
+      image_path,
+      id,
+      topic,
+      title,
+      caption,
+      language,
+    }),
+  );
   await db.query(
     "update meme_draws set current_deck=false where user_id=$1 and current_deck",
     [user.id],
@@ -162,7 +171,18 @@ export async function register(ctx: Ctx) {
     const u = await member(req);
     const deck = await db.tx((q) => draw(q, u));
     await ctx.event("deck_drawn", u.id, { count: deck.cards.length });
-    return deck;
+    return {
+      cards: await Promise.all(
+        deck.cards.map(async ({ image_path, ...card }) =>
+          image_path
+            ? {
+                ...card,
+                image: await signedImage(image_path).catch(() => null),
+              }
+            : card,
+        ),
+      ),
+    };
   });
   app.post("/api/reactions", async (req) => {
     const u = await member(req);

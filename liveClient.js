@@ -1,5 +1,8 @@
+import { io } from "socket.io-client";
+const origin = import.meta.env.VITE_API_ORIGIN || "";
 import { useState, useRef, useEffect } from "react";
-export const live = !!document.querySelector('meta[name="vm-live"]');
+export const live =
+  !!origin || !!document.querySelector('meta[name="vm-live"]');
 const key = "vm.session";
 export async function api(
   path,
@@ -7,7 +10,7 @@ export async function api(
   method = body === undefined ? "GET" : "POST",
   token = sessionStorage.getItem(key),
 ) {
-  const response = await fetch("/api" + path, {
+  const response = await fetch(origin + "/api" + path, {
     method,
     headers: {
       ...(token ? { Authorization: "Bearer " + token } : {}),
@@ -87,9 +90,9 @@ export function useLive({
   async function prepare() {
     if (!sessionStorage.getItem(key)) await signIn(profile);
     else await api("/me", profile, "PATCH");
-    if (!window.io) throw Error("Chat service unavailable");
+
     if (socket.current) return;
-    const s = window.io({
+    const s = io(origin || location.origin, {
       auth: { token: sessionStorage.getItem(key) },
       autoConnect: false,
     });

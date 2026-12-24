@@ -1,3 +1,4 @@
+import { mirror } from "./providers.ts";
 import { randomUUID } from "node:crypto";
 import type { Socket } from "socket.io";
 import { z } from "zod";
@@ -19,11 +20,16 @@ const consent = scope.extend({ accept: z.boolean() });
 const peer = (room: Room, id: string) =>
   room.members[room.members[0].id === id ? 1 : 0];
 
-export async function register(ctx: Ctx) {
+export async function register(ctx: Ctx, testing = false) {
   const { app, io, db } = ctx;
   const online = new Map<string, Socket>();
   const queue = new Map<string, Entry>();
   const rooms = new Map<string, Room>();
+  if (!testing)
+    await mirror(ctx, () => ({
+      online: [...online.keys()],
+      waiting: [...queue.keys()],
+    }));
   const offline = new Map<string, number>();
   // Single-instance beta: serialize transitions, including awaits, so two concurrent
   // joins never reserve the same person. A restart closes all ephemeral rooms.

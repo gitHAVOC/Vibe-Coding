@@ -1,3 +1,5 @@
+import cors from "@fastify/cors";
+import { integrations, notifyWorkflow } from "./providers.ts";
 import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { Server } from "socket.io";
@@ -22,7 +24,14 @@ export async function build(
   app.addHook("onClose", async () => close());
   const trusted = (origin?: string) =>
     !origin || !options.origin || origin === options.origin;
+  if (options.origin)
+    await app.register(cors, {
+      origin: options.origin,
+      methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Authorization", "Content-Type"],
+    });
   const io = new Server(app.server, {
+    cors: { origin: options.origin ?? false },
     maxHttpBufferSize: 8192,
     allowRequest: (req, cb) => cb(null, trusted(req.headers.origin)),
   });
@@ -67,6 +76,15 @@ export async function build(
         "INSERT INTO events(kind,user_id,meta) VALUES ($1,$2,$3)",
         [kind, id, JSON.stringify(meta)],
       );
+      if (
+        !options.testing &&
+        ["meme_created", "meme_reviewed", "meme_report", "report"].includes(
+          kind,
+        )
+      )
+        void notifyWorkflow(kind).catch(() =>
+          console.warn("Workflow delivery failed"),
+        );
     },
     kick() {},
     stats: () => ({ waiting: 0, rooms: 0 }),
@@ -83,8 +101,9 @@ export async function build(
   };
   monitor(ctx);
   routes(ctx);
+  integrations(ctx);
   await feed.register(ctx);
   await safety.register(ctx);
-  await live.register(ctx);
+  await live.register(ctx, options.testing);
   return ctx;
 }
