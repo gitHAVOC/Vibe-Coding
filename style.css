@@ -92,6 +92,11 @@
     display: block;
     transform: rotate(-9deg);
   }
+  .logo .wordmark {
+    width: min(5.4em, 52vw);
+    height: auto;
+    transform: none;
+  }
   nav {
     grid-column: 1;
     grid-row: 1;

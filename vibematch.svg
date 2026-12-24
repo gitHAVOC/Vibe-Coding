@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 140" width="630" height="140" role="img" aria-labelledby="name">
+  <title id="name">VibeMatch</title>
+  <defs>
+    <linearGradient id="dusk" x1=".18" y1="0" x2=".83" y2=".9">
+      <stop stop-color="#ff7bdc"/><stop offset=".42" stop-color="#b852ff"/><stop offset="1" stop-color="#6150ef"/>
+    </linearGradient>
+    <linearGradient id="rose" x1=".2" y1=".96" x2=".78" y2=".13">
+      <stop stop-color="#fa197f"/><stop offset=".5" stop-color="#ff7057"/><stop offset="1" stop-color="#ffdc66"/>
+    </linearGradient>
+    <linearGradient id="sun" x1=".9" y1=".15" x2=".34" y2="1">
+      <stop stop-color="#fff587"/><stop offset=".45" stop-color="#ffbf43"/><stop offset="1" stop-color="#ff4780"/>
+    </linearGradient>
+    <mask id="match" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="140">
+      <rect width="140" height="140" fill="white"/>
+      <path fill="black" d="M70 52C58 34 36 42 36 60C36 76 55 91 70 101C85 91 104 76 104 60C104 42 82 34 70 52Z"/>
+    </mask>
+  </defs>
+  <style>
+    @media (prefers-color-scheme:dark){#word{fill:#faf8f6}}
+    @media (prefers-reduced-motion:no-preference){
+      #ribbons,#symbol{transform-origin:70px 70px}
+      #symbol{animation:arrive .95s cubic-bezier(.22,.75,.25,1) backwards}
+      #ribbons{animation:turn 6s cubic-bezier(.65,0,.25,1) infinite}
+      #word{animation:reveal .8s .25s backwards}
+    }
+    @keyframes arrive{
+      from{opacity:0;transform:scale(.45)}
+      68%{opacity:1;transform:scale(1.045)}
+      to{transform:scale(1)}
+    }
+    @keyframes turn{0%{transform:rotate(-360deg)}25%,100%{transform:rotate(0)}}
+    @keyframes reveal{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+  </style>
+  <g id="symbol">
+    <g mask="url(#match)">
+      <g id="ribbons">
+        <circle cx="70" cy="70" r="41" fill="url(#dusk)"/>
+        <path fill="url(#dusk)" d="M17 39C46 -16 134 0 134 70C134 97 106 120 76 112L44 69C61 32 85 39 107 58C102 19 54 6 17 39Z"/>
+        <path fill="url(#rose)" d="M70 52C54 23 28 26 16 43C-10 80 24 137 74 134C98 133 119 117 129 94C96 129 36 104 36 62C36 45 56 39 70 52Z"/>
+        <path fill="url(#sun)" d="M114 23C154 59 125 134 68 132C27 130 7 91 19 58C17 91 49 110 70 101C85 91 100 74 104 59C117 93 80 115 58 112C114 124 142 62 114 23Z"/>
+      </g>
+    </g>
+  </g>
+  <g id="word" fill="#500769">
+    <text x="159" y="104" font-family="Arial,sans-serif" font-weight="700" font-size="96" letter-spacing="-3" textLength="467" lengthAdjust="spacingAndGlyphs">VibeMatch</text>
+  </g>
+</svg>

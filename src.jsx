@@ -1,3 +1,4 @@
+import wordmark from "./vibematch.svg?inline";
 import "./layers.css";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
@@ -44,7 +45,7 @@ const categories = [
   "🎮 Gaming",
   "💻 Corporate",
   "🏏 Cricket",
-  "🫠 Sarcasm",
+  "🙄 Sarcasm",
   "💕 Relationships",
   "🎓 College",
   "🤡 Brainrot",
@@ -376,8 +377,7 @@ function App() {
             aria-label="VibeMatch home"
             onClick={() => navigate("Home")}
           >
-            VibeMatch
-            <img src="/logo.svg" alt="💜" />
+            <img className="wordmark" src={wordmark} alt="VibeMatch" />
           </button>
           <div className="actions">
             <Stack direction="horizontal" gap={1} vAlign="center">
