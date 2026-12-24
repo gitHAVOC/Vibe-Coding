@@ -1,6 +1,6 @@
-# Vibe-Coding
+# SameBrain
 
-Vibe-Coding is a web app in development for adults (18+) who want to meet new people through one-on-one text chats. The idea is to make the first message easier by giving both people something they already enjoy talking about.
+SameBrain is a web app in development for adults (18+) who want to meet new people through one-on-one text chats. The idea is to make the first message easier by giving both people something they already enjoy talking about.
 
 ## What would a chat look like?
 
