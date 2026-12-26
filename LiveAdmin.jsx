@@ -48,6 +48,46 @@ function Rows({ columns, rows }) {
     </section>
   );
 }
+const topics = [
+    "Relatable",
+    "Bollywood",
+    "Dark humor",
+    "Gaming",
+    "Corporate",
+    "Cricket",
+    "Sarcasm",
+    "Relationships",
+    "College",
+    "Brainrot",
+    "Animals",
+    "Gym",
+    "Food",
+    "Finance",
+    "Stand-up",
+  ];
+function GeminiSuggestion({ id }) {
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  async function suggest() {
+    setPending(true);
+    setMessage("");
+    try {
+      const { topic } = await api("/admin/memes/" + id + "/suggest", {});
+      if (!Number.isInteger(topic) || !topics[topic]) throw Error();
+      setMessage("Suggested topic · " + topics[topic]);
+    } catch {
+      setMessage("Gemini couldn’t suggest a topic. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <div>
+      <Button type="button" label={pending ? "Asking Gemini…" : "Suggest topic with Gemini"} onClick={suggest} isDisabled={pending} />
+      <p role="status">{message || "Sends the title and caption to Gemini. No changes are saved."}</p>
+    </div>
+  );
+}
 function Library({ memes, busy, submit }) {
   const [search, filter] = useState("");
   const [selected, select] = useState("");
@@ -94,23 +134,7 @@ function Library({ memes, busy, submit }) {
           <label>
             Topic
             <select name="topic">
-              {[
-                "Relatable",
-                "Bollywood",
-                "Dark humor",
-                "Gaming",
-                "Corporate",
-                "Cricket",
-                "Sarcasm",
-                "Relationships",
-                "College",
-                "Brainrot",
-                "Animals",
-                "Gym",
-                "Food",
-                "Finance",
-                "Stand-up",
-              ].map((t, i) => (
+              {topics.map((t, i) => (
                 <option key={t} value={i}>
                   {t}
                 </option>
@@ -143,6 +167,7 @@ function Library({ memes, busy, submit }) {
           </label>
           <h3>{item.title}</h3>
           <p>{item.caption}</p>
+          <GeminiSuggestion key={item.id} id={item.id} />
           <p>
             {item.state} · {item.creator} · {item.permission} · {item.source}
           </p>

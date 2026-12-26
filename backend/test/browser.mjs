@@ -57,6 +57,16 @@ try {
     await admin.getByText("POST /api/feed", { exact: true }).waitFor();
     await btn(admin, "Meme library").click();
     await admin.getByText("Add a text card").waitFor();
+    await admin.route("**/api/admin/memes/*/suggest", (route) =>
+      route.fulfill({ json: { topic: 0 } }),
+    );
+    await btn(admin, "Suggest topic with Gemini").click();
+    await admin.getByText("Suggested topic · Relatable").waitFor();
+    await admin.route("**/api/admin/memes/*/suggest", (route) =>
+      route.fulfill({ status: 502, json: { error: "Unavailable" } }),
+    );
+    await btn(admin, "Suggest topic with Gemini").click();
+    await admin.getByText(/Gemini couldn’t suggest/).waitFor();
     await btn(admin, "Moderation").click();
     await btn(admin, "Claim").click();
     await admin.locator("form select").selectOption(action);
