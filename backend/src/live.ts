@@ -111,7 +111,9 @@ export async function register(ctx: Ctx, testing = false) {
         entry.user = await authorized(socket);
         if (
           entry.mode === "match" &&
-          (entry.user.topics.length < 3 || !(await ready(db, id)))
+          (!entry.user.account ||
+            entry.user.topics.length < 3 ||
+            !(await ready(db, id)))
         )
           throw Error();
       } catch {
@@ -337,6 +339,7 @@ export async function register(ctx: Ctx, testing = false) {
       z.object({ mode: z.enum(["match", "random"]) }),
       async ({ mode }, user) => {
         if (rooms.has(id)) throw Error();
+        if (mode === "match" && !user.account) throw Error("Account required");
         if (queue.get(id)?.mode === mode) return;
         if (
           mode === "match" &&

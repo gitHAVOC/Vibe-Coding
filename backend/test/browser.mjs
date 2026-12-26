@@ -22,7 +22,10 @@ try {
     return p;
   }
   const btn = (p, name) => p.getByRole("button", { name, exact: true });
-  const [a, b] = await Promise.all([page(), page()]);
+  const [a, b] = await Promise.all([
+    page((await guest({ account: true })).token),
+    page((await guest({ account: true })).token),
+  ]);
   await Promise.all(
     [a, b].map(async (p) => {
       for (const text of ["Relatable", "Bollywood", "Gaming"])

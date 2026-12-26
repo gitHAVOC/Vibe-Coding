@@ -27,17 +27,27 @@ export async function api(
   }
   return data;
 }
-export async function signIn(profile, credentials) {
+export async function signIn(profile, credentials, signup = false) {
   let access = null;
   if (credentials) {
     const { url, key } = await api("/account-config");
-    const res = await fetch(url + "/auth/v1/token?grant_type=password", {
+    const path = signup
+      ? "/auth/v1/signup?redirect_to=" +
+        encodeURIComponent(location.origin + "/")
+      : "/auth/v1/token?grant_type=password";
+    const res = await fetch(url + path, {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify(credentials),
     });
-    if (!res.ok) throw Error("Sign in failed");
+    if (!res.ok)
+      throw Error(
+        signup
+          ? "Could not create account. Check your email and password or try again later."
+          : "Check your credentials and confirm your email before signing in.",
+      );
     access = (await res.json()).access_token;
+    if (signup && !access) return false;
     if (!access) throw Error("Sign in failed");
   }
   const { token } = await api(
@@ -47,6 +57,7 @@ export async function signIn(profile, credentials) {
     access,
   );
   sessionStorage.setItem(key, token);
+  return true;
 }
 export function useLive({
   profile,
@@ -91,6 +102,10 @@ export function useLive({
     if (!sessionStorage.getItem(key)) await signIn(profile);
     else await api("/me", profile, "PATCH");
 
+    if (socket.current?.auth.token !== sessionStorage.getItem(key)) {
+      socket.current?.disconnect();
+      socket.current = null;
+    }
     if (socket.current) return;
     const s = io(origin || location.origin, {
       auth: { token: sessionStorage.getItem(key) },

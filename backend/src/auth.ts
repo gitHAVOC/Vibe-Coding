@@ -106,18 +106,15 @@ export function routes(ctx: Ctx) {
         const identity = (await result.json()) as any;
         if (
           !z.uuid().safeParse(identity.id).success ||
-          identity.is_anonymous !== false
+          identity.is_anonymous !== false ||
+          !identity.email_confirmed_at
         )
           fail(401, "Verified account required");
         subject = String(identity.id);
         admin = !!process.env.ADMIN_IDS?.split(",").includes(subject);
-        if (
-          process.env.NODE_ENV === "production" &&
-          identity.app_metadata?.adult_verified !== true
-        )
+        if (identity.app_metadata?.adult_verified === false)
           fail(403, "Adult verification required");
-      } else if (process.env.NODE_ENV === "production")
-        fail(403, "Verified account required");
+      }
       const result = await db.tx((tx) => issue(tx, data, subject, admin));
       await ctx.event("session", result.user.id);
       return result;

@@ -219,6 +219,8 @@ function App() {
     close();
     window.scrollTo(0, 0);
   }
+  const [authNote, setAuthNote] = useState("");
+  const [afterLogin, resumeLogin] = useState("");
   function enter(action) {
     setNext(action);
     if (!adult) show("Welcome to VibeMatch");
@@ -234,6 +236,21 @@ function App() {
       if (action === "resume") return navigate("Chat");
       net.leave();
       return net.run(async () => {
+        if (action === "match" || action === "friends") {
+          let account = false;
+          if (sessionStorage.getItem("vm.session")) {
+            try {
+              account = (await api("/me")).user.account;
+            } catch (err) {
+              if (sessionStorage.getItem("vm.session")) throw err;
+            }
+          }
+          if (!account) {
+            resumeLogin(action);
+            setAuthNote("");
+            return show("Sign in");
+          }
+        }
         await net.prepare();
         if (action === "random") return net.join("random");
         if (action === "friends") {
@@ -807,17 +824,36 @@ function App() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget);
+                const signup = e.nativeEvent.submitter?.value === "signup";
                 net.run(async () => {
-                  await signIn(profileData, {
-                    email: data.get("email"),
-                    password: data.get("password"),
-                  });
-                  location.reload();
+                  setAuthNote("Please wait…");
+                  try {
+                    const signed = await signIn(
+                      profileData,
+                      {
+                        email: data.get("email"),
+                        password: data.get("password"),
+                      },
+                      signup,
+                    );
+                    if (!signed)
+                      return setAuthNote(
+                        "Confirm your email using the link in your inbox, then return here and sign in.",
+                      );
+                    confirm(true);
+                    close();
+                    setAuthNote("");
+                    if (afterLogin) setTimeout(() => start(afterLogin), 0);
+                    else location.reload();
+                  } catch (e) {
+                    setAuthNote(e.message);
+                  }
                 });
               }}
             >
               <p>
-                Use your invited account. Your guest session will be replaced.
+                Sign in or create an account to match and save friends. Random
+                Chat is open to guests.
               </p>
               <input required name="email" type="email" placeholder="Email" />
               <input
@@ -830,7 +866,16 @@ function App() {
                 <input type="checkbox" required /> I’m at least 18 and agree to
                 the community guidelines.
               </label>
-              <button className="primary">Sign in</button>
+              {authNote && <p role="status">{authNote}</p>}
+              <button className="primary" type="submit">
+                Sign in
+              </button>
+              <button className="secondary" type="submit" value="signup">
+                Create account
+              </button>
+              <button type="button" onClick={() => enter("random")}>
+                Continue to Random Chat
+              </button>
             </form>
           )}
           {modal === "Welcome to VibeMatch" && (
@@ -959,7 +1004,15 @@ function App() {
               />{" "}
               {live ? (
                 <>
-                  <button onClick={() => show("Sign in")}>Sign in</button>
+                  <button
+                    onClick={() => {
+                      resumeLogin("");
+                      setAuthNote("");
+                      show("Sign in");
+                    }}
+                  >
+                    Sign in
+                  </button>
                   <button
                     onClick={() =>
                       net.run(async () => {
