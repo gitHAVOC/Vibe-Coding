@@ -37,3 +37,20 @@ console.log(
   "VibeMatch",
   await app.listen({ host: prod ? "0.0.0.0" : "127.0.0.1", port }),
 );
+async function verifyProviders() {
+  const { GEMINI_MODEL, GEMINI_API_KEY, N8N_WEBHOOK_SECRET, N8N_WEBHOOK_URL } = process.env;
+  if (!GEMINI_API_KEY || !N8N_WEBHOOK_SECRET || !N8N_WEBHOOK_URL) return;
+  for (const gem of [false,true]) {
+    const name = gem ? "Gemini" : "n8n";
+    try {
+      const res = await fetch(gem ? "https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent" : N8N_WEBHOOK_URL, {
+        method:"POST",redirect:"error",signal:AbortSignal.timeout(15000),
+        headers:{"Content-Type":"application/json",...(gem ? {"x-goog-api-key":GEMINI_API_KEY} : {"X-VibeMatch-Secret":N8N_WEBHOOK_SECRET})},
+        body:JSON.stringify(gem ? {contents:[{parts:[{text:"Classify cricket as 5 or gaming as 3. Input: cricket. Return only the number."}]}]} : {kind:"meme_reviewed",at:new Date().toISOString()})
+      });
+      const data=await res.json() as any;
+      console.log("VibeMatch probe",name,res.status,gem ? data.candidates?.[0]?.content?.parts?.at(-1)?.text?.trim()==="5" : data.kind==="meme_reviewed");
+    } catch {console.log("VibeMatch probe",name,"failed")}
+  }
+}
+void verifyProviders();
