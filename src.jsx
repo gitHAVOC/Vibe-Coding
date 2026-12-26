@@ -1,3 +1,4 @@
+import GoogleSignIn, { finishGoogle } from "./Social";
 import { live, api, useLive, signIn, resendConfirmation } from "./liveClient.js";
 import LiveAdmin from "./LiveAdmin.jsx";
 import wordmark from "./vibematch.svg?inline";
@@ -213,6 +214,18 @@ function App() {
     culture: culture || null,
     pace: pace || null,
   };
+  const [googleSummary, setGoogleSummary] = useState(null);
+  useEffect(() => {
+    if (!live || !new URLSearchParams(location.search).has("code")) return;
+    finishGoogle(profileData).then(result => {
+      if (!result) return;
+      confirm(true);
+      setGoogleSummary(result);
+      show("Signed in with Google");
+    }).catch(e => {
+      setAuthNote(e.message); show("Sign in");
+    });
+  }, []);
   const net = useLive({
     profile: profileData,
     notify,
@@ -829,8 +842,17 @@ function App() {
               </button>
             </section>
           )}
+          {googleSummary && modal === "Signed in with Google" && (
+            <section>
+              <p>Google name · {googleSummary.name || "Unavailable"}</p>
+              <p>Age · {googleSummary.age ?? (googleSummary.extra ? "Unavailable" : "Not requested")}</p>
+              <p>Gender · {googleSummary.gender || (googleSummary.extra ? "Unavailable" : "Not requested")}</p>
+              <p>Only your nickname is visible in chat.</p>
+              <button className="primary" onClick={() => location.reload()}>Continue</button>
+            </section>
+          )}
           {live && modal === "Sign in" && (
-            <form
+            <form className="memberLogin"
               onSubmit={(e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget);
@@ -865,6 +887,11 @@ function App() {
                 Sign in or create an account to match and save friends. Random
                 Chat is open to guests.
               </p>
+              <label>
+                <input type="checkbox" name="adultConsent" required /> I’m at least 18 and agree to
+                the community guidelines.
+              </label>
+              <GoogleSignIn />
               <input required name="email" type="email" placeholder="Email" />
               <input
                 required
@@ -872,10 +899,6 @@ function App() {
                 type="password"
                 placeholder="Password"
               />
-              <label>
-                <input type="checkbox" required /> I’m at least 18 and agree to
-                the community guidelines.
-              </label>
               {authNote && <p role="status">{authNote}</p>}
               <button className="primary" type="submit">
                 Sign in
