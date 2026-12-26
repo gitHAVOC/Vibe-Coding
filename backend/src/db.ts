@@ -16,6 +16,7 @@ function wrap(client: Runner): DB {
   };
 }
 export async function database(url?: string, dir?: string) {
+  let hasLedger = false;
   let db: DB,
     close: () => Promise<void>,
     exec: (sql: string) => Promise<unknown>;
@@ -27,7 +28,12 @@ export async function database(url?: string, dir?: string) {
       connectionTimeoutMillis: 5000,
     });
     pool.on("error", () => console.error("Database connection interrupted"));
-    await pool.query("CREATE SCHEMA IF NOT EXISTS vibematch");
+    // A provisioned database only needs runtime access to the app schema.
+    const existing = await pool.query("SELECT to_regclass('vibematch.migrations') AS ledger");
+    hasLedger = Boolean(existing.rows[0].ledger);
+    if (!hasLedger) {
+      await pool.query("CREATE SCHEMA IF NOT EXISTS vibematch");
+    }
     db = wrap(pool);
     db.tx = async (fn) => {
       const c = await pool.connect();
@@ -54,7 +60,7 @@ export async function database(url?: string, dir?: string) {
     exec = (sql) => pg.exec(sql);
   }
   try {
-    await exec(
+    if (!hasLedger) await exec(
       "CREATE TABLE IF NOT EXISTS migrations(name text PRIMARY KEY, digest text NOT NULL)",
     );
     const root = new URL("../migrations/", import.meta.url);
