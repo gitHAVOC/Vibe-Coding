@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import type { DB } from "./core.ts";
 import { Pool } from "pg";
+import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 
 type Runner = { query(sql: string, args?: any[]): Promise<{ rows: any[] }> };
@@ -21,8 +22,13 @@ export async function database(url?: string, dir?: string) {
     close: () => Promise<void>,
     exec: (sql: string) => Promise<unknown>;
   if (url) {
+    const connection = new URL(url);
+    if (connection.hostname.endsWith(".supabase.co") && !connection.searchParams.has("sslrootcert")) {
+      connection.searchParams.set("sslmode", "verify-full");
+      connection.searchParams.set("sslrootcert", fileURLToPath(new URL("../supabase-ca.crt", import.meta.url)));
+    }
     const pool = new Pool({
-      connectionString: url,
+      connectionString: connection.href,
       options: "-c search_path=vibematch",
       max: 8,
       connectionTimeoutMillis: 5000,
