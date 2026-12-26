@@ -27,6 +27,15 @@ export async function api(
   }
   return data;
 }
+export async function resendConfirmation(email) {
+  const { url, key } = await api("/account-config");
+  const res = await fetch(url + "/auth/v1/resend?redirect_to=" + encodeURIComponent(location.origin + "/"), {
+    method: "POST",
+    headers: { apikey: key, "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "signup", email }),
+  });
+  if (!res.ok) throw Error("Couldn’t resend yet. Wait a minute and try again.");
+}
 export async function signIn(profile, credentials, signup = false) {
   let access = null;
   if (credentials) {
@@ -40,12 +49,17 @@ export async function signIn(profile, credentials, signup = false) {
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify(credentials),
     });
-    if (!res.ok)
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      if (problem.error_code === "email_not_confirmed")
+        throw Error("Please confirm your email or request a fresh link below.");
+      if (res.status === 429) throw Error("Too many attempts. Please wait before trying again.");
       throw Error(
         signup
           ? "Could not create account. Check your email and password or try again later."
           : "Check your credentials and confirm your email before signing in.",
       );
+    }
     access = (await res.json()).access_token;
     if (signup && !access) return false;
     if (!access) throw Error("Sign in failed");

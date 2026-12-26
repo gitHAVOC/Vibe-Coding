@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Stack } from "@astryxdesign/core/Stack";
 import { Toggle } from "./Appearance";
-import { api } from "./liveClient.js";
+import { api, signIn } from "./liveClient.js";
 import wordmark from "./vibematch.svg?inline";
 
 const date = (value) => (value ? new Date(value).toLocaleString() : "—");
@@ -500,6 +500,28 @@ function Workspace({ appeal, review }) {
           <Button href="#" label="Back to app" />
         </Stack>
       </section>
+      {!appeal && ["Sign in again", "Admin only"].includes(error) ? (
+        <form style={{maxWidth: 400, margin: "4rem auto", display: "grid", gap: 16}}
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            lock(true);
+            setNotice("");
+            try {
+              await signIn({}, {email: fields.get("email"), password: fields.get("password")});
+              refresh(v => v + 1);
+            } catch (err) { setNotice(err.message); }
+            finally { lock(false); }
+          }}>
+          <h2>Admin sign in</h2>
+          <p>{error === "Admin only" ? "Admin only" : "Use your verified administrator account."}</p>
+          <input required name="email" type="email" autoComplete="username" placeholder="Admin email" aria-label="Admin email" />
+          <input required name="password" type="password" autoComplete="current-password" placeholder="Password" aria-label="Password" />
+          <label><input type="checkbox" required /> I’m 18 or older and agree to the community guidelines.</label>
+          <Button type="submit" label="Sign in" isDisabled={busy} />
+          {notice && <p role="alert">{notice}</p>}
+        </form>
+      ) : <>
       {!appeal && (
         <section className="adminNav">
           {Object.entries(tabs).map(([id, title]) => (
@@ -640,6 +662,7 @@ function Workspace({ appeal, review }) {
           </section>
         )}
       </Stack>
+      </>}
     </main>
   );
 }

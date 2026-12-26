@@ -1,4 +1,4 @@
-import { live, api, useLive, signIn } from "./liveClient.js";
+import { live, api, useLive, signIn, resendConfirmation } from "./liveClient.js";
 import LiveAdmin from "./LiveAdmin.jsx";
 import wordmark from "./vibematch.svg?inline";
 import "./layers.css";
@@ -159,9 +159,19 @@ function Modal({ title, close, children }) {
     </dialog>
   );
 }
+function readConfirmation() {
+  if (!live) return "";
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has("access_token") && !params.has("error")) return "";
+  history.replaceState(null, "", location.pathname + location.search);
+  return params.has("error")
+    ? "This link expired or was already used. Try signing in first. If needed, request a fresh link below."
+    : "Email confirmation complete. Sign in to continue.";
+}
+const confirmation = readConfirmation();
 function App() {
   const [page, go] = useState("Home"),
-    [modal, show] = useState(""),
+    [modal, show] = useState(confirmation || (live && location.hash === "#signin") ? "Sign in" : ""),
     [next, setNext] = useState("");
   const [likes, pick] = useSaved("topics", []),
     [language, lang] = useSaved("language", "English"),
@@ -219,7 +229,7 @@ function App() {
     close();
     window.scrollTo(0, 0);
   }
-  const [authNote, setAuthNote] = useState("");
+  const [authNote, setAuthNote] = useState(confirmation);
   const [afterLogin, resumeLogin] = useState("");
   function enter(action) {
     setNext(action);
@@ -873,6 +883,15 @@ function App() {
               <button className="secondary" type="submit" value="signup">
                 Create account
               </button>
+              <button type="button" onClick={async (e) => {
+                const email = e.currentTarget.form.elements.namedItem("email");
+                if (!email.reportValidity()) return;
+                setAuthNote("Requesting a new link…");
+                try {
+                  await resendConfirmation(email.value.trim());
+                  setAuthNote("If confirmation is pending, check your inbox for the newest link. Already confirmed? Sign in.");
+                } catch (err) { setAuthNote(err.message); }
+              }}>Resend confirmation email</button>
               <button type="button" onClick={() => enter("random")}>
                 Continue to Random Chat
               </button>
