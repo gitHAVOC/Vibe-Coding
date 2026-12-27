@@ -536,6 +536,7 @@ function App() {
             </section>
             <footer>
               <span>© VibeMatch · 18+</span>
+              {live && <a href="/privacy.html">Privacy</a>}
               <button onClick={() => enter("browse")}>Explore memes</button>
               <button onClick={() => show("Community guidelines")}>
                 Community guidelines
