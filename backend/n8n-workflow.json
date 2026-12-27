@@ -1,0 +1,54 @@
+{
+  "name": "VibeMatch review events",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Review event",
+      "id": "6b08fb76-71b2-4741-a01a-0bba0d57aa14",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vibematch-review",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "name": "Keep event metadata only",
+      "id": "26708d20-fef9-4a34-978c-d5299f20c0c3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {kind,at}=$input.first().json.body; if(!['report','meme_created','meme_reviewed','meme_report'].includes(kind))throw Error('Unexpected event');return [{json:{kind,at}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Review event": {
+      "main": [
+        [
+          {
+            "node": "Keep event metadata only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

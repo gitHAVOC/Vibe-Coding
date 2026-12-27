@@ -1,1 +1,4 @@
 appeals/*.sqlite*
+
+node_modules/
+dist/
