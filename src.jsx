@@ -170,12 +170,21 @@ function readConfirmation() {
     : "Email confirmation complete. Sign in to continue.";
 }
 const confirmation = readConfirmation();
+const minimumInterests = 3;
+const interestPrompt = "Pick at least 3 interests";
+const signInPrompt = "Pick at least 3 interests to sign in";
 function App() {
   const [page, go] = useState("Home"),
-    [modal, show] = useState(confirmation || (live && location.hash === "#signin") ? "Sign in" : ""),
     [next, setNext] = useState("");
-  const [likes, pick] = useSaved("topics", []),
-    [language, lang] = useSaved("language", "English"),
+  const [savedTopics, pick] = useSaved("topics", []);
+  const likes = [...new Set(Array.isArray(savedTopics) ? savedTopics : [])]
+    .filter(i => Number.isInteger(i) && i >= 0 && i < categories.length);
+  const ready = likes.length >= minimumInterests;
+  const loginStep = ready ? "Sign in" : signInPrompt;
+  const [modal, show] = useState(() =>
+    confirmation || (live && location.hash === "#signin") ? loginStep : "",
+  );
+  const [language, lang] = useSaved("language", "English"),
     [avatar, setAv] = useSaved("avatar", 0),
     [browserName, rename] = useSaved("name", "Guest");
   const [googleSummary, setGoogleSummary] = useState(() => {
@@ -223,13 +232,21 @@ function App() {
   };
   useEffect(() => {
     if (!live || !new URLSearchParams(location.search).has("code")) return;
+    if (!ready) {
+      sessionStorage.removeItem("vm.google.pending");
+      sessionStorage.removeItem("vm.google-code-verifier");
+      history.replaceState(null, "", location.pathname);
+      setAuthNote("Please sign in again after choosing your interests.");
+      show(signInPrompt);
+      return;
+    }
     finishGoogle({ ...profileData, alias: browserName }).then(result => {
       if (!result) return;
       confirm(true);
       setGoogleSummary(result);
       show("Signed in with Google");
     }).catch(e => {
-      setAuthNote(e.message); show("Sign in");
+      setAuthNote(e.message); show(loginStep);
     });
   }, []);
   const net = useLive({
@@ -252,13 +269,15 @@ function App() {
   const [afterLogin, resumeLogin] = useState("");
   function enter(action) {
     setNext(action);
+    if (!ready) return show(interestPrompt);
     if (!adult) show("Welcome to VibeMatch");
     else start(action);
   }
   function start(action) {
     close();
-    if (action === "match" && likes.length < 3) {
-      show("Pick at least 3 interests");
+    if (!ready) {
+      setNext(action);
+      show(interestPrompt);
       return;
     }
     if (live) {
@@ -277,7 +296,7 @@ function App() {
           if (!account) {
             resumeLogin(action);
             setAuthNote("");
-            return show("Sign in");
+            return show(loginStep);
           }
         }
         await net.prepare();
@@ -520,7 +539,7 @@ function App() {
               </section>
               <section className="topics" aria-label="Choose interests">
                 <p aria-live="polite">
-                  {likes.length >= 3
+                  {ready
                     ? likes.length + " interests selected"
                     : "Pick at least 3 interests" +
                       (likes.length ? " · " + likes.length + " selected" : "")}
@@ -858,7 +877,7 @@ function App() {
               <button className="primary" onClick={() => location.reload()}>Continue</button>
             </section>
           )}
-          {live && modal === "Sign in" && (
+          {live && ready && modal === "Sign in" && (
             <form className="memberLogin"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -956,22 +975,27 @@ function App() {
               </Stack>
             </>
           )}
-          {(modal === topicTitle || modal.startsWith("Pick")) && (
+          {(modal === topicTitle || modal === interestPrompt || modal === signInPrompt) && (
             <>
-              <p>
-                {likes.length} selected · Choose at least 3 for vibe matching.
+              <p aria-live="polite">
+                {ready ? likes.length + " interests selected" :
+                  likes.length + " of " + minimumInterests + " selected · Pick " +
+                  (minimumInterests - likes.length) + " more to continue"}
               </p>
               {chips(true)}
               <small>NSFW stays locked in this preview.</small>
               {prefs}
               <button
                 className="primary full"
-                disabled={modal !== topicTitle && likes.length < 3}
-                onClick={() =>
-                  modal === topicTitle ? close() : start("match")
-                }
+                disabled={!ready}
+                onClick={() => {
+                  if (!ready) return;
+                  if (modal === topicTitle) return close();
+                  if (modal === signInPrompt) return show("Sign in");
+                  enter(next);
+                }}
               >
-                {modal === topicTitle ? "Done" : "Start swiping"} <ArrowRight />
+                {modal === topicTitle ? "Done" : modal === signInPrompt ? "Continue to sign in" : "Continue"} <ArrowRight />
               </button>
             </>
           )}
@@ -1070,7 +1094,7 @@ function App() {
                     onClick={() => {
                       resumeLogin("");
                       setAuthNote("");
-                      show("Sign in");
+                      show(loginStep);
                     }}
                   >
                     Sign in
