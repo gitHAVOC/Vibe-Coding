@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 export async function serveWeb(app: FastifyInstance) {
   const dist = new URL("../../dist/", import.meta.url);
   const types: Record<string, string> = {
+    html: "text/html",
     js: "text/javascript",
     css: "text/css",
     woff2: "font/woff2",
@@ -12,6 +13,7 @@ export async function serveWeb(app: FastifyInstance) {
     const html = await readFile(new URL("index.html", dist), "utf8");
     for (const name of [
       "logo.svg",
+      "privacy.html",
       ...(await readdir(new URL("assets/", dist))).map((a) => "assets/" + a),
     ]) {
       const mime = types[name.split(".").pop()!];
