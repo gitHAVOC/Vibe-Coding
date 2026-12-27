@@ -933,3 +933,25 @@
     }
   }
 }
+@layer vibematch {
+  .memberLogin, .memberLogin section {
+    display: grid;
+    gap: .7rem;
+  }
+  .memberLogin label {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    font-size: 1rem;
+  }
+  .memberLogin input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    flex: none;
+    accent-color: var(--sun);
+  }
+  .memberLogin p { margin: 0; }
+  .memberLogin section p { font-size: .9rem; }
+  .memberLogin section {padding-bottom: .8rem; border-bottom: var(--edge);}
+}
