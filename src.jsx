@@ -177,7 +177,14 @@ function App() {
   const [likes, pick] = useSaved("topics", []),
     [language, lang] = useSaved("language", "English"),
     [avatar, setAv] = useSaved("avatar", 0),
-    [name, rename] = useSaved("name", "Guest");
+    [browserName, rename] = useSaved("name", "Guest");
+  const [googleSummary, setGoogleSummary] = useState(() => {
+    if (!live || !sessionStorage.getItem("vm.session")) return null;
+    try { return JSON.parse(sessionStorage.getItem("vm.googleProfile")); }
+    catch { return null; }
+  });
+  const google = live && sessionStorage.getItem("vm.session") && googleSummary;
+  const name = google?.display || browserName;
   const [friends, save] = useSaved("friends", []),
     [blocked, block] = useSaved("blocked", []),
     [reports, record] = useSaved("reports", []);
@@ -207,17 +214,16 @@ function App() {
   const [culture, changeCulture] = useSaved("culture", "");
   const [pace, changePace] = useSaved("pace", "");
   const profileData = {
-    alias: name,
+    alias: google?.alias || browserName,
     avatar,
     language,
     topics: likes,
     culture: culture || null,
     pace: pace || null,
   };
-  const [googleSummary, setGoogleSummary] = useState(null);
   useEffect(() => {
     if (!live || !new URLSearchParams(location.search).has("code")) return;
-    finishGoogle(profileData).then(result => {
+    finishGoogle({ ...profileData, alias: browserName }).then(result => {
       if (!result) return;
       confirm(true);
       setGoogleSummary(result);
@@ -846,9 +852,9 @@ function App() {
           {googleSummary && modal === "Signed in with Google" && (
             <section>
               <p>Google name · {googleSummary.name || "Unavailable"}</p>
-              <p>Age · {googleSummary.age ?? (googleSummary.extra ? "Unavailable" : "Not requested")}</p>
-              <p>Gender · {googleSummary.gender || (googleSummary.extra ? "Unavailable" : "Not requested")}</p>
-              <p>Only your nickname is visible in chat.</p>
+              <p>{googleSummary.display !== googleSummary.alias
+                ? "Your Google name is private. Save it in Profile to use it in chat."
+                : "Chat nickname · " + googleSummary.alias}</p>
               <button className="primary" onClick={() => location.reload()}>Continue</button>
             </section>
           )}
@@ -862,7 +868,7 @@ function App() {
                   setAuthNote("Please wait…");
                   try {
                     const signed = await signIn(
-                      profileData,
+                      { ...profileData, alias: browserName },
                       {
                         email: data.get("email"),
                         password: data.get("password"),
@@ -873,6 +879,7 @@ function App() {
                       return setAuthNote(
                         "Confirm your email using the link in your inbox, then return here and sign in.",
                       );
+                    setGoogleSummary(null);
                     confirm(true);
                     close();
                     setAuthNote("");
@@ -972,19 +979,31 @@ function App() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                rename(
-                  e.currentTarget.elements.namedItem("nickname").value.trim() ||
-                    "Guest",
-                );
-                setAv(Number(e.currentTarget.elements.namedItem("face").value));
+                const form = e.currentTarget.elements;
+                const alias = form.namedItem("nickname").value.trim() || "Guest";
+                const face = Number(form.namedItem("face").value);
+                if (google) {
+                  return net.run(async () => {
+                    await api("/me", { ...profileData, alias, avatar: face }, "PATCH");
+                    const updated = { ...google, alias, display: alias };
+                    sessionStorage.setItem("vm.googleProfile", JSON.stringify(updated));
+                    setGoogleSummary(updated);
+                    setAv(face);
+                    close();
+                  });
+                }
+                rename(alias);
+                setAv(face);
                 close();
               }}
             >
-              <p>Choose a nickname and avatar for this browser.</p>
+              <p>{google
+                ? "Choose a nickname and avatar. Your saved nickname is visible in chat."
+                : "Choose a nickname and avatar for this browser."}</p>
               <input
                 name="nickname"
                 defaultValue={name}
-                maxLength={14}
+                maxLength={google ? 24 : 14}
                 aria-label="Nickname"
               />
               <div className="faces">
@@ -1061,6 +1080,7 @@ function App() {
                       net.run(async () => {
                         await api("/sessions", undefined, "DELETE");
                         sessionStorage.removeItem("vm.session");
+                        sessionStorage.removeItem("vm.googleProfile");
                         location.reload();
                       })
                     }

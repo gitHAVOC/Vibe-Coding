@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "bundle": "npm run build && node preview.mjs"
+    "bundle": "npm run build && node preview.mjs",
+    "dev:auth": "npm run build && cd backend && node --env-file=.env.local src/server.ts"
   },
   "dependencies": {
     "@astryxdesign/cli": "^0.7.35",

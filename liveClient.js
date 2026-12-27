@@ -21,8 +21,10 @@ export async function api(
   });
   const data = await response.json();
   if (!response.ok) {
-    if (response.status === 401 && token === sessionStorage.getItem(key))
+    if (response.status === 401 && token === sessionStorage.getItem(key)) {
       sessionStorage.removeItem(key);
+      sessionStorage.removeItem("vm.googleProfile");
+    }
     throw Error(data.error || "Request failed");
   }
   return data;
@@ -70,6 +72,7 @@ export async function signIn(profile, credentials, signup = false) {
     "POST",
     access,
   );
+  sessionStorage.removeItem("vm.googleProfile");
   sessionStorage.setItem(key, token);
   return true;
 }
